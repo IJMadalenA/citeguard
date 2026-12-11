@@ -111,8 +111,13 @@ def chunk_markdown(
     doc_id: str,
     target_chars: int = 1100,
     overlap_chars: int = 150,
+    max_block_chars: int = 8000,
 ) -> list[ChunkDraft]:
     """Split Markdown into paragraph-boundary chunks without breaking tables or fences."""
+    if target_chars < 1:
+        raise ValueError("target_chars must be positive")
+    if overlap_chars < 0:
+        raise ValueError("overlap_chars must be non-negative")
     body = text
     lines = text.splitlines()
     if lines and lines[0].strip() == "---":
@@ -120,6 +125,8 @@ def chunk_markdown(
 
     chunks: list[ChunkDraft] = []
     for path, blocks in _split_sections(body, doc_id):
+        if any(len(block) > max_block_chars for block, _ in blocks):
+            raise ValueError(f"block exceeds max_block_chars={max_block_chars}")
         carry = ""
         index = 0
         while index < len(blocks):
