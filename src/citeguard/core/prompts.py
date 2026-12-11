@@ -11,7 +11,8 @@ _NO_FABRICATION_RULES = (
 
 _VERIFIER_SCHEMA = (
     "Responde únicamente con JSON: "
-    '{"votes": [{"claim_id": "c1", "verdict": "supported|unsupported|contradicted", '
+    '{"votes": [{"claim_id": "c1", '
+    '"verdict": ["supported","unsupported","contradicted"], '
     '"reason": "..."}]}.'
 )
 
@@ -47,8 +48,13 @@ def build_planner_messages(question: str) -> list[dict[str, str]]:
         "Eres el planificador de búsqueda. Divide la pregunta en un máximo de cuatro "
         "subconsultas. Responde con JSON: "
         '{"subqueries": [{"subquery_id": "s1", "semantic_query": "...", '
-        '"lexical_keywords": [], "filters": {"doc_status": null, "category": null, '
-        '"doc_ids": []}}], "rationale": "..."}. ' + _NO_FABRICATION_RULES
+        '"lexical_keywords": [], "filters": {"doc_status": "active", "category": null, '
+        '"doc_ids": []}}], "rationale": "..."}. '
+        "Por defecto busca solo documentos active; usa doc_status null o incluye "
+        "versiones históricas, derogadas u obsoletas solo si la pregunta pide "
+        "explícitamente historial o versiones anteriores. En lexical_keywords incluye "
+        "siempre los códigos, cifras e identificadores exactos tal como aparecen en la "
+        "pregunta (por ejemplo RFC-001, 365 días, POL-002). " + _NO_FABRICATION_RULES
     )
     return _messages(system, f"Pregunta:\n{question}")
 
@@ -69,7 +75,8 @@ def build_grader_messages(
         "Eres el evaluador de recuperación. Decide si el pool cubre la subconsulta "
         "y clasifica la cobertura como sufficient, partial o insufficient. Responde "
         "con JSON: "
-        '{"relevant_chunk_ids": [], "coverage": "sufficient|partial|insufficient", '
+        '{"relevant_chunk_ids": [], '
+        '"coverage": ["sufficient","partial","insufficient"], '
         '"missing_information": "", "refined_semantic_query": null, '
         '"refined_lexical_keywords": [], "follow_doc_ids": []}. ' + _NO_FABRICATION_RULES
     )
