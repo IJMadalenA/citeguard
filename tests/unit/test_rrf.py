@@ -111,8 +111,8 @@ def test_consolidation_empty_pool_returns_empty() -> None:
     assert consolidate_evidence_pool([]) == []
 
 
-@pytest.mark.parametrize("k", [0, -1])
-def test_fusion_rejects_non_positive_k(k: int) -> None:
+@pytest.mark.parametrize("k", [-1, -60])
+def test_fusion_rejects_negative_k(k: int) -> None:
     with pytest.raises(ValueError):
         reciprocal_rank_fusion([chunk(A)], [], k=k)
 
