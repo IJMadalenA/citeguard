@@ -1,0 +1,19 @@
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    database_url: str = "postgres://citeguard:citeguard@localhost:5432/citeguard"
+    llm_base_url: str = "https://api.openai.com/v1"
+    llm_api_key: str = ""
+    llm_chat_model: str = "gpt-4o-mini"
+    llm_grader_model: str = "gpt-4o-mini"
+    embedding_model: str = "text-embedding-3-small"
+    embedding_dimensions: int = 1536
+    max_concurrency: int = 4
+    max_tokens_per_run: int = 28000
+    max_cost_usd: float = 0.20
+
+
+settings = Settings()
