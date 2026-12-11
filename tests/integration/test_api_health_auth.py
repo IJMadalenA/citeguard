@@ -82,7 +82,7 @@ async def test_empty_server_token_fails_closed_with_503_but_health_stays_public(
 async def test_ingest_rate_limit_returns_429_with_retry_after(
     async_client: AsyncClient, tmp_path: Path
 ) -> None:
-    from citeguard.config.security import reset_rate_limits  # ty: ignore[import-not-found]
+    from citeguard.config.security import reset_rate_limits
 
     (tmp_path / "RFC-900-rate-limit.md").write_text(VALID_DOCUMENT, encoding="utf-8")
     reset_rate_limits()
