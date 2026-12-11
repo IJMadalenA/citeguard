@@ -24,12 +24,14 @@ def reciprocal_rank_fusion(
         chunk_id = hit.chunk_id
         scores[chunk_id] = scores.get(chunk_id, 0.0) + 1.0 / (k + rank)
         first_seen.setdefault(chunk_id, hit)
-        dense_ranks.setdefault(chunk_id, hit.dense_rank)
+        dense_ranks.setdefault(chunk_id, hit.dense_rank if hit.dense_rank is not None else rank)
     for rank, hit in enumerate(lexical_hits, start=1):
         chunk_id = hit.chunk_id
         scores[chunk_id] = scores.get(chunk_id, 0.0) + 1.0 / (k + rank)
         first_seen.setdefault(chunk_id, hit)
-        lexical_ranks.setdefault(chunk_id, hit.lexical_rank)
+        lexical_ranks.setdefault(
+            chunk_id, hit.lexical_rank if hit.lexical_rank is not None else rank
+        )
     ordered = sorted(scores, key=lambda chunk_id: (-scores[chunk_id], str(chunk_id)))
     return [
         first_seen[chunk_id].model_copy(
