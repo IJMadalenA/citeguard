@@ -1,5 +1,7 @@
 # citeguard Fases 2-3 Implementation Plan
 
+**Estado:** COMPLETED (2026-12-12) — HEAD `509a7e5`; Gate 2: 275 tests, 96.30% global, 98.86% core, ruff/format/ty/prek limpios, PostgreSQL/pgvector y rol `citeguard_app` verificados.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Persistir el corpus con búsqueda híbrida real en PostgreSQL/pgvector e implementar el orquestador Sectioning + Agentic RAG + Voting con proveedores fake deterministas y persistencia completa.
