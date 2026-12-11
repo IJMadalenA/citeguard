@@ -1,5 +1,5 @@
 import secrets
-from urllib.parse import parse_qsl, urlparse
+from urllib.parse import parse_qsl, unquote, urlparse
 
 from citeguard.config.env import settings as env
 
@@ -20,18 +20,22 @@ ROOT_URLCONF = "citeguard.config.urls"
 ASGI_APPLICATION = "citeguard.config.asgi.application"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-_db = urlparse(env.database_url)
-DATABASES = {
-    "default": {
+
+def database_config(database_url: str) -> dict[str, object]:
+    """Build a Django database config, decoding percent-encoded credentials and name."""
+    db = urlparse(database_url)
+    return {
         "ENGINE": "django.db.backends.postgresql",
-        "NAME": _db.path.lstrip("/"),
-        "USER": _db.username,
-        "PASSWORD": _db.password,
-        "HOST": _db.hostname,
-        "PORT": _db.port or 5432,
-        "OPTIONS": dict(parse_qsl(_db.query)),
+        "NAME": unquote(db.path.lstrip("/")),
+        "USER": unquote(db.username or ""),
+        "PASSWORD": unquote(db.password or ""),
+        "HOST": db.hostname,
+        "PORT": db.port or 5432,
+        "OPTIONS": dict(parse_qsl(db.query)),
     }
-}
+
+
+DATABASES = {"default": database_config(env.database_url)}
 
 EMBEDDING_DIMENSIONS = env.embedding_dimensions
 MAX_CONCURRENCY = env.max_concurrency
