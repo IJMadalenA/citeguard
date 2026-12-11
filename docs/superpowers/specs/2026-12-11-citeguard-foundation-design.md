@@ -35,7 +35,7 @@ Fases 2-5 (ingesta real, orquestador, API/CLI, evals) quedan fuera de esta entre
 - `docker-compose.yml`: servicio `db` (`pgvector/pgvector:pg17`, healthcheck) y `app` (imagen uv + uvicorn). Credenciales/puerto desde `.env`; `.env.example` documenta todas las variables.
 - `Dockerfile`: multi-stage con `uv sync --frozen` y entrypoint uvicorn.
 - Migración inicial que ejecuta `CREATE EXTENSION IF NOT EXISTS vector;` antes de crear tablas.
-- `.prek.toml`: hooks de `ruff check`, `ruff format --check`, `ty check`.
+- `prek.toml`: hooks de `ruff check`, `ruff format --check`, `ty check`.
 - `.gitignore`: `.env`, `.venv`, `__pycache__`, `.pytest_cache`, `.ruff_cache`, reportes de cobertura, `evals/reports/`.
 
 ### Corpus (18 docs, `corpus/`)
@@ -120,6 +120,23 @@ Commit al pasar el gate.
 - `django-ninja` + Django 5.2: fijar versiones compatibles en el lock.
 - Corpus ficticio: debe ser coherente entre documentos; los tests de fases posteriores dependen de sus cifras.
 
-## 8. Fuera de alcance
+## 8. Requisitos de seguridad diferidos a Fases 2-4
+
+Estos requisitos son obligatorios antes de exponer ingesta, orquestador o API fuera del entorno de desarrollo. Se fijan aquí para que el diseño de las fases posteriores los contemple desde el inicio.
+
+- **Ingesta:** allowlist de rutas permitidas, rechazo de symlinks y límite de tamaño por documento.
+- **SQL:** consultas siempre parametrizadas y `statement_timeout` configurado en la conexión.
+- **Base de datos:** el rol de aplicación no es superuser.
+- **Presupuesto:** reserva atómica con lock antes de cada llamada al proveedor LLM.
+- **Prompt injection:** defensas en la construcción de prompts y tratamiento del contenido recuperado como datos no confiables.
+- **Timeouts:** límite global por ejecución y por llamada externa.
+- **API:** autenticación, autorización, rate limit y comprobación de IDOR en todo acceso a recursos.
+- **Parámetros:** clamp server-side de límites y tamaños recibidos del cliente.
+- **Proveedor LLM:** política de datos que fije la retención y excluya el entrenamiento con las peticiones.
+- **Imágenes:** digests fijados y scan de vulnerabilidades en CI.
+- **Secret scanning:** ejecutado en CI sobre el repositorio y su historial.
+- **Errores:** respuestas redactadas sin detalles internos, claves ni fragmentos de datos.
+
+## 9. Fuera de alcance
 
 Fases 2-5: modelos/migraciones HNSW+GIN, ingesta idempotente, búsqueda híbrida, cliente LLM real, orquestador, API, CLI, evals y ADRs de portafolio.
