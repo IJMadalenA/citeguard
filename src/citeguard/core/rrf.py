@@ -12,6 +12,10 @@ def reciprocal_rank_fusion(
     top_k: int = 6,
 ) -> list[RetrievedChunk]:
     """Fuse two ranked lists with 1-based ranks, deduplicating by chunk_id."""
+    if k < 1:
+        raise ValueError("k must be at least 1")
+    if top_k < 0:
+        raise ValueError("top_k must be non-negative")
     scores: dict[UUID, float] = {}
     first_seen: dict[UUID, RetrievedChunk] = {}
     for hits in (dense_hits, lexical_hits):
@@ -31,6 +35,8 @@ def consolidate_evidence_pool(
     max_chars: int = 24000,
 ) -> list[RetrievedChunk]:
     """Sum scores per chunk_id, order descending, and cap accumulated content length."""
+    if max_chars < 0:
+        raise ValueError("max_chars must be non-negative")
     scores: dict[UUID, float] = {}
     first_seen: dict[UUID, RetrievedChunk] = {}
     for chunks in per_subquery_chunks:
