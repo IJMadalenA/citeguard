@@ -12,8 +12,8 @@ def reciprocal_rank_fusion(
     top_k: int = 6,
 ) -> list[RetrievedChunk]:
     """Fuse two ranked lists with 1-based ranks, deduplicating by chunk_id."""
-    if k < 1:
-        raise ValueError("k must be at least 1")
+    if k < 0:
+        raise ValueError("k must be non-negative")
     if top_k < 0:
         raise ValueError("top_k must be non-negative")
     scores: dict[UUID, float] = {}
