@@ -16,6 +16,8 @@ def resolve_voting_consensus(
     min_support: int = 2,
 ) -> list[AuditedClaim]:
     """Resolve pending claims; a single CONTRADICTED vote vetoes the claim."""
+    if min_support < 1:
+        raise ValueError("min_support must be at least 1")
     resolved: list[AuditedClaim] = []
     for claim in claims:
         if claim.status is not ClaimStatus.PENDING_VOTING:
@@ -23,7 +25,11 @@ def resolve_voting_consensus(
             continue
         votes: list[tuple[str, ClaimVote]] = []
         for role, ballot in ballots_by_role.items():
+            seen: set[str] = set()
             for vote in ballot.votes:
+                if vote.claim_id in seen:
+                    continue
+                seen.add(vote.claim_id)
                 if vote.claim_id == claim.claim_id:
                     votes.append((role, vote))
         supported = sum(1 for _, vote in votes if vote.verdict is VoteVerdict.SUPPORTED)
