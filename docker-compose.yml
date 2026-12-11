@@ -18,6 +18,13 @@ services:
   app:
     build: .
     command: sh -c "python manage.py migrate && uvicorn citeguard.config.asgi:application --host 0.0.0.0 --port 8000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     env_file: .env
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-citeguard}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-citeguard}
