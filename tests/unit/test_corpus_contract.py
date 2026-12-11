@@ -85,3 +85,13 @@ def test_corpus_version_pairs_are_unique_per_doc_id() -> None:
         keys.append((meta.doc_id, meta.version))
 
     assert len(keys) == len(set(keys))
+
+
+def test_corpus_retention_and_deletion_documents_contain_key_deadlines() -> None:
+    # R8: short, unambiguous deadline tokens only; no long phrase assertions.
+    pol_v2 = (CORPUS_DIR / "POL-001-data-retention-v2.md").read_text(encoding="utf-8")
+    assert "30 días" in pol_v2
+    assert "365 días" in pol_v2
+
+    sla_002 = (CORPUS_DIR / "SLA-002-data-deletion.md").read_text(encoding="utf-8")
+    assert "30 días" in sla_002

@@ -229,6 +229,15 @@ def test_document_meta_parses_effective_date() -> None:
         document_meta(effective_date="not-a-date")
 
 
+def test_document_meta_ignores_innocuous_extra_fields() -> None:
+    # R7: corpus frontmatter may carry harmless extra keys (owner, reviewers...)
+    # without breaking ingestion; they are ignored rather than rejected.
+    meta = document_meta(owner="team-x")
+    assert meta.doc_id == "RFC-001"
+    assert meta.status is DocumentStatus.ACTIVE
+    assert "owner" not in meta.model_dump()
+
+
 def test_chunk_draft_bounds() -> None:
     ChunkDraft(chunk_index=0, section_path="RFC-001", content="Text")
     with pytest.raises(ValidationError):

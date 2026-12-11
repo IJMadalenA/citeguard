@@ -188,3 +188,17 @@ def test_consolidation_accumulates_scores_with_augmented_assignment() -> None:
     )
     assert len(pool) == 1
     assert pool[0].rrf_score == pytest.approx(0.6)
+
+
+def test_fusion_falls_back_to_one_based_position_when_hit_ranks_are_missing() -> None:
+    # R5: hits without explicit dense/lexical ranks inherit their 1-based
+    # position in the branch that produced them.
+    result = reciprocal_rank_fusion([chunk(A), chunk(B)], [chunk(C)], top_k=3)
+    by_id = {str(item.chunk_id): item for item in result}
+    assert set(by_id) == {A, B, C}
+    assert by_id[A].dense_rank == 1
+    assert by_id[A].lexical_rank is None
+    assert by_id[B].dense_rank == 2
+    assert by_id[B].lexical_rank is None
+    assert by_id[C].dense_rank is None
+    assert by_id[C].lexical_rank == 1

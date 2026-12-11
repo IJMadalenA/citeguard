@@ -200,6 +200,16 @@ def test_chunk_markdown_signature_exposes_max_block_chars_default() -> None:
     assert signature.parameters["max_block_chars"].default == 8000
 
 
+def test_oversized_block_error_reports_section_path_and_block_size() -> None:
+    block = "Z" * 8001
+    text = "# RFC-900 — Big\n\n## Big\n\n" + block + "\n"
+    with pytest.raises(ValueError) as exc_info:
+        chunk_markdown(text, "RFC-900")
+    message = str(exc_info.value)
+    assert "RFC-900 > Big" in message
+    assert "8001" in message
+
+
 @pytest.mark.parametrize("target_chars", [0, -1])
 def test_chunk_markdown_rejects_non_positive_target_chars(target_chars: int) -> None:
     with pytest.raises(ValueError):

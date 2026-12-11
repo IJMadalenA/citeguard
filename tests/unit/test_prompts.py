@@ -1,6 +1,7 @@
 """Pure prompt-builder tests (no LLM calls)."""
 
 import json
+import re
 from typing import Any
 from uuid import UUID
 
@@ -203,3 +204,56 @@ def test_verifier_messages_include_claim_fields_and_evidence() -> None:
 def test_invalid_verifier_role_raises_value_error() -> None:
     with pytest.raises(ValueError):
         build_verifier_messages("unknown_profile", "c1", "claim", "evidence")
+
+
+def assert_literal_enum_array(system: str, values: tuple[str, ...]) -> None:
+    """The inline JSON schema must show the enum as a literal array of strings."""
+    pattern = r"\[\s*" + r"\s*,\s*".join(re.escape(f'"{value}"') for value in values) + r"\s*\]"
+    assert re.search(pattern, system), f"expected literal JSON enum array {values} in {system!r}"
+
+
+def test_verifier_schema_uses_literal_supported_unsupported_contradicted_array() -> None:
+    # R6: enums in inline JSON schemas are literal arrays, never pipe notation.
+    system = build_verifier_messages("strict_entailment", "c1", "claim", "evidence")[0]["content"]
+    assert "supported|unsupported|contradicted" not in system
+    assert_literal_enum_array(system, ("supported", "unsupported", "contradicted"))
+
+
+def test_grader_schema_uses_literal_sufficient_partial_insufficient_array() -> None:
+    # R6: coverage enum is a literal JSON array, never pipe notation.
+    subquery = SubQuery(subquery_id="s1", semantic_query="retention policy")
+    system = build_grader_messages(subquery, [])[0]["content"]
+    assert "sufficient|partial|insufficient" not in system
+    assert_literal_enum_array(system, ("sufficient", "partial", "insufficient"))
+
+
+def test_planner_system_defaults_doc_status_to_active_and_requests_exact_tokens() -> None:
+    # R2: queries target active documents by default; historical/derogated
+    # versions only when the question explicitly asks for them.
+    system = build_planner_messages("question")[0]["content"]
+    lowered = system.lower()
+    assert '"doc_status": "active"' in system
+    assert '"doc_status": null' not in system
+    assert "null" in lowered
+    assert any(
+        marker in lowered
+        for marker in (
+            "historial",
+            "histórico",
+            "historico",
+            "deprecad",
+            "derogad",
+            "obsolet",
+            "versiones anteriores",
+        )
+    )
+    assert any(marker in lowered for marker in ("por defecto", "solo", "únicamente", "unicamente"))
+    # R2: lexical keywords must capture exact codes, figures and identifiers.
+    assert "lexical_keywords" in lowered
+    assert any(marker in lowered for marker in ("código", "codigo", "códigos", "codigos"))
+    assert any(
+        marker in lowered
+        for marker in ("cifra", "cifras", "número", "numero", "numéric", "numeric")
+    )
+    assert any(marker in lowered for marker in ("identificador", "identificadores"))
+    assert any(marker in lowered for marker in ("exact", "literal"))
