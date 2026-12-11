@@ -53,4 +53,4 @@ La purga es irreversible. No existe restauración de datos eliminados por vencim
 
 ## 6. Vigencia
 
-Esta versión 1.0 estuvo vigente desde el 2024-03-01 hasta el 2026-05-01. La versión 2.0 amplía el plazo general a 365 días, incorpora requisitos regionales y redefine el tratamiento de copias cifradas.
+Esta versión 1.0 estuvo vigente desde el 2024-03-01 hasta el 2026-05-01. La versión 2.0 mantiene la baja en 30 días, amplía las copias cifradas a 365 días y conserva los requisitos regionales.
