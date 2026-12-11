@@ -36,7 +36,7 @@ class LLMProvider(Protocol):
 class EmbeddingProvider(Protocol):
     """Embedding provider returning one L2-normalized vector per text."""
 
-    async def embed(self, texts: Sequence[str]) -> list[list[float]]: ...
+    async def embed(self, texts: list[str]) -> list[list[float]]: ...
 
 
 class HybridSearchStore(Protocol):
