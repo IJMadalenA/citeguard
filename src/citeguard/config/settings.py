@@ -1,4 +1,5 @@
 import secrets
+from pathlib import Path
 from urllib.parse import parse_qsl, unquote, urlparse
 
 from citeguard.config.env import settings as env
@@ -6,6 +7,11 @@ from citeguard.config.env import settings as env
 SECRET_KEY = env.django_secret_key or secrets.token_urlsafe(50)
 DEBUG = env.debug
 ALLOWED_HOSTS = [host.strip() for host in env.allowed_hosts.split(",") if host.strip()]
+API_AUTH_TOKEN = env.api_auth_token.get_secret_value()
+LLM_PROVIDER = env.llm_provider
+RATE_LIMIT_RESEARCH_PER_MINUTE = env.rate_limit_research_per_minute
+RATE_LIMIT_INGEST_PER_MINUTE = env.rate_limit_ingest_per_minute
+CORPUS_ROOT = Path(env.corpus_root).resolve()
 
 INSTALLED_APPS = [
     "django.contrib.contenttypes",

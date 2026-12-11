@@ -6,7 +6,7 @@ from django.contrib.postgres.search import SearchVector
 from django.db import transaction
 from django.db.models import Value
 
-from citeguard.core.contracts import ChunkDraft, DocumentMeta
+from citeguard.core.contracts import ChunkDraft, DocumentMeta, DocumentStatus
 from citeguard.features.ingestion.models import Document, DocumentChunk
 
 
@@ -70,3 +70,21 @@ def persist_document(
             )
         )
     return created
+
+
+class DjangoDocumentRepository:
+    """Read access to ingested document metadata."""
+
+    async def list_documents(self) -> list[DocumentMeta]:
+        return [
+            DocumentMeta(
+                doc_id=document.doc_id,
+                title=document.title,
+                version=document.version,
+                status=DocumentStatus(document.status),
+                effective_date=document.effective_date,
+                category=document.category,
+                tags=document.tags,
+            )
+            async for document in Document._default_manager.all()
+        ]
