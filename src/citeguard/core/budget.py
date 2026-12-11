@@ -10,12 +10,17 @@ class BudgetExceededError(Exception):
 
 
 def _validate_tokens(tokens: int) -> None:
-    if not isinstance(tokens, int) or tokens < 0:
+    if isinstance(tokens, bool) or not isinstance(tokens, int) or tokens < 0:
         raise ValueError("tokens must be a non-negative integer")
 
 
 def _validate_cost(cost_usd: float) -> None:
-    if not isinstance(cost_usd, (int, float)) or not math.isfinite(cost_usd) or cost_usd < 0:
+    if (
+        isinstance(cost_usd, bool)
+        or not isinstance(cost_usd, (int, float))
+        or not math.isfinite(cost_usd)
+        or cost_usd < 0
+    ):
         raise ValueError("cost_usd must be a finite non-negative number")
 
 
