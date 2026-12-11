@@ -36,7 +36,10 @@ def database_config(database_url: str) -> dict[str, object]:
     }
 
 
-DATABASES = {"default": database_config(env.database_url)}
+DATABASES = {
+    "default": database_config(env.database_url),
+    "admin": database_config(env.database_admin_url or env.database_url),
+}
 
 EMBEDDING_DIMENSIONS = env.embedding_dimensions
 MAX_CONCURRENCY = env.max_concurrency

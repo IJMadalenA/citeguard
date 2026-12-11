@@ -5,10 +5,12 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-citeguard}
       POSTGRES_USER: ${POSTGRES_USER:-citeguard}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-citeguard} -d ${POSTGRES_DB:-citeguard}"]
       interval: 5s
@@ -17,7 +19,7 @@ services:
 
   app:
     build: .
-    command: sh -c "python manage.py migrate && uvicorn citeguard.config.asgi:application --host 0.0.0.0 --port 8000"
+    command: sh -c "python manage.py migrate --database=admin && uvicorn citeguard.config.asgi:application --host 0.0.0.0 --port 8000"
     read_only: true
     tmpfs:
       - /tmp
@@ -27,7 +29,8 @@ services:
       - no-new-privileges:true
     env_file: .env
     environment:
-      DATABASE_URL: postgres://${POSTGRES_USER:-citeguard}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-citeguard}
+      DATABASE_URL: postgres://citeguard_app:${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}@db:5432/${POSTGRES_DB:-citeguard}
+      DATABASE_ADMIN_URL: postgres://${POSTGRES_USER:-citeguard}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-citeguard}
     ports:
       - "127.0.0.1:${APP_PORT:-8000}:8000"
     depends_on:

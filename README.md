@@ -17,6 +17,12 @@ uv run pytest
 
 Los valores de `.env.example` son placeholders solo para desarrollo local; no son credenciales de producción.
 
+La base de datos crea en el primer arranque un rol de aplicación de mínimo privilegio (`citeguard_app`) mediante `docker/initdb`. Si el volumen `pgdata` ya existía antes de este cambio, hay que recrearlo para que el init de PostgreSQL cree el rol:
+
+```bash
+docker compose down -v && docker compose up -d db
+```
+
 Comprueba que las migraciones están al día:
 
 ```bash

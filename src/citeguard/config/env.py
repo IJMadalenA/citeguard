@@ -6,6 +6,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     database_url: str = "postgres://citeguard:citeguard@localhost:5432/citeguard"
+    database_admin_url: str = ""
     django_secret_key: str = ""
     debug: bool = False
     allowed_hosts: str = "localhost,127.0.0.1"
