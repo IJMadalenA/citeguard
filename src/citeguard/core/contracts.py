@@ -160,7 +160,7 @@ class AuditedClaim(BaseModel):
 
 
 class DocumentMeta(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid")
+    model_config = ConfigDict(frozen=True, extra="ignore")
 
     doc_id: str = Field(pattern=r"^(?:RFC|POL|SLA|ADR|SEC|GUIDE)-\d{3}$")
     title: str = Field(min_length=1, max_length=255)
