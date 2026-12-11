@@ -1,5 +1,7 @@
 # citeguard Fases 0-1 Implementation Plan
 
+> **Status: COMPLETED 2026-12-11 — Gate 2 PASS.** 163 tests, 98.95% core coverage, mutation 85.83%, ruff/format/ty clean, pgvector verified.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Entregar el bootstrap reproducible (uv + PostgreSQL 17/pgvector + tooling + corpus de 18 docs) y el Functional Core puro de citeguard con cobertura >= 95%.
