@@ -75,10 +75,7 @@ def _split_sections(body: str, doc_id: str) -> list[tuple[str, list[tuple[str, b
         if heading is not None:
             close_section()
             level = len(heading.group(1))
-            if level == 1:
-                headings = []
-            else:
-                headings = [*headings[: level - 2], heading.group(2).strip()]
+            headings = [] if level == 1 else [*headings[: level - 2], heading.group(2).strip()]
             path = " > ".join([doc_id, *headings])
             continue
         if line.lstrip().startswith("```"):
