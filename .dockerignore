@@ -1,0 +1,14 @@
+.env*
+.git
+.codegraph
+.projectmem
+.venv
+__pycache__
+.pytest_cache
+.ruff_cache
+tests
+docs
+evals
+*.pyc
+htmlcov
+.coverage
