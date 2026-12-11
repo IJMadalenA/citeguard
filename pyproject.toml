@@ -1,7 +1,7 @@
 [project]
 name = "citeguard"
 version = "0.1.0"
-description = "Add your description here"
+description = "Motor de investigación documental con citas literales verificables."
 readme = "README.md"
 authors = [
     { name = "ijmadalena", email = "63321821+IJMadalenA@users.noreply.github.com" }
