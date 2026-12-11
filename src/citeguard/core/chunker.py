@@ -19,7 +19,16 @@ def parse_frontmatter(text: str) -> tuple[DocumentMeta, str]:
     end = next((index for index in range(1, len(lines)) if lines[index].strip() == "---"), None)
     if end is None:
         raise ValueError("unterminated YAML frontmatter")
-    raw = yaml.safe_load("".join(lines[1:end])) or {}
+    try:
+        data = yaml.safe_load("".join(lines[1:end]))
+    except yaml.YAMLError as exc:
+        raise ValueError(f"invalid YAML frontmatter: {exc}") from exc
+    if data is None:
+        raw: dict[str, object] = {}
+    elif isinstance(data, dict):
+        raw = data
+    else:
+        raise ValueError("frontmatter must be a YAML mapping")
     missing = [field for field in REQUIRED_FIELDS if field not in raw]
     if missing:
         raise ValueError(f"missing required frontmatter fields: {missing}")
@@ -83,7 +92,8 @@ def _split_sections(body: str, doc_id: str) -> list[tuple[str, list[tuple[str, b
             fence = [line]
             continue
         if _is_table(line):
-            flush()
+            if not table:
+                flush()
             table.append(line)
             continue
         if table:
