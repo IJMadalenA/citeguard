@@ -211,3 +211,55 @@ def test_empty_or_heading_only_body_returns_no_chunks() -> None:
 def test_sha256_text_matches_known_vectors() -> None:
     assert sha256_text("abc") == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
     assert sha256_text("") == "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+
+
+def test_large_table_is_never_split() -> None:
+    header = "| key | value |"
+    separator = "| --- | --- |"
+    rows = [f"| row-{index:03d} | value-{index:03d} |" for index in range(60)]
+    table = "\n".join([header, separator, *rows])
+
+    chunks = chunk_markdown(table, "RFC-001", target_chars=100)
+
+    assert len(chunks) == 1
+    assert chunks[0].content == table
+    assert chunks[0].content.count("| row-") == 60
+    for line in table.splitlines():
+        assert line in chunks[0].content
+
+
+def test_large_fence_is_never_split() -> None:
+    code_lines = [f"line_{index} = {index}" for index in range(40)]
+    fence = "```python\n" + "\n".join(code_lines) + "\n```"
+
+    chunks = chunk_markdown(fence, "RFC-001", target_chars=100)
+
+    assert len(chunks) == 1
+    assert chunks[0].content == fence
+    assert chunks[0].content.count("```") == 2
+
+
+@pytest.mark.parametrize("text", ["---\n42\n---\n", "---\n[1, 2]\n---\n"])
+def test_parse_frontmatter_rejects_non_mapping_root(text: str) -> None:
+    with pytest.raises(ValueError):
+        parse_frontmatter(text)
+
+
+def test_parse_frontmatter_rejects_nul_byte() -> None:
+    with pytest.raises(ValueError):
+        parse_frontmatter("---\nkey: value\x00broken\n---\n")
+
+
+def test_parse_frontmatter_error_messages_are_exact() -> None:
+    with pytest.raises(ValueError) as exc_info:
+        parse_frontmatter("# no frontmatter\n")
+    assert str(exc_info.value) == "missing YAML frontmatter"
+
+    with pytest.raises(ValueError) as exc_info:
+        parse_frontmatter("---\ntitle: x\n")
+    assert str(exc_info.value) == "unterminated YAML frontmatter"
+
+    broken = SAMPLE.replace("category: test\n", "")
+    with pytest.raises(ValueError) as exc_info:
+        parse_frontmatter(broken)
+    assert str(exc_info.value) == "missing required frontmatter fields: ['category']"

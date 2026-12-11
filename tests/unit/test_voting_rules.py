@@ -1,5 +1,7 @@
 """Voting consensus and final research status tests."""
 
+import pytest
+
 from citeguard.core.contracts import (
     AuditedClaim,
     ClaimStatus,
@@ -183,3 +185,32 @@ def test_research_status_insufficient_when_no_verified_claims() -> None:
         ResearchStatus.INSUFFICIENT_EVIDENCE
     )
     assert resolve_research_status([], [], []) is ResearchStatus.INSUFFICIENT_EVIDENCE
+
+
+@pytest.mark.parametrize("min_support", [0, -1])
+def test_min_support_below_one_is_rejected(min_support: int) -> None:
+    with pytest.raises(ValueError):
+        resolve_voting_consensus([audit("c1")], {}, min_support=min_support)
+
+
+def test_duplicate_votes_within_one_ballot_count_once_per_role() -> None:
+    duplicate_ballot = VerifierBallot(
+        votes=[
+            ClaimVote(
+                claim_id="c1",
+                verdict=VoteVerdict.SUPPORTED,
+                reason="The evidence was reviewed.",
+            ),
+            ClaimVote(
+                claim_id="c1",
+                verdict=VoteVerdict.SUPPORTED,
+                reason="The evidence was reviewed.",
+            ),
+        ]
+    )
+    result = resolve_voting_consensus(
+        [audit("c1")],
+        {"strict_entailment": duplicate_ballot},
+        min_support=2,
+    )
+    assert result[0].status is ClaimStatus.REJECTED_BY_VOTING

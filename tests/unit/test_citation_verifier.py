@@ -2,6 +2,8 @@
 
 from uuid import UUID
 
+import pytest
+
 from citeguard.core.citation_verifier import normalize_whitespace, verify_literal_citations
 from citeguard.core.contracts import (
     AttributedClaim,
@@ -135,3 +137,26 @@ def test_claims_are_processed_in_order() -> None:
         ClaimStatus.PENDING_VOTING,
         ClaimStatus.REJECTED_UNGROUNDED,
     ]
+
+
+@pytest.mark.parametrize(
+    "quote",
+    [
+        " " * 15,
+        "\t\n" * 8,
+        "a" + " " * 14,
+    ],
+)
+def test_quote_without_enough_normalized_text_is_rejected(quote: str) -> None:
+    [audited] = verify_literal_citations([claim(quote)], POOL)
+    assert audited.status is ClaimStatus.REJECTED_UNGROUNDED
+    assert audited.valid_citations == []
+    assert len(audited.fabricated_citations) == 1
+
+
+def test_quote_with_normalized_length_fifteen_still_passes() -> None:
+    quote = "Retention   perio"
+    assert len(normalize_whitespace(quote)) == 15
+    [audited] = verify_literal_citations([claim(quote)], POOL)
+    assert audited.status is ClaimStatus.PENDING_VOTING
+    assert len(audited.valid_citations) == 1

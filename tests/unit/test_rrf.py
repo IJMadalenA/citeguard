@@ -109,3 +109,43 @@ def test_consolidation_always_keeps_first_chunk_even_when_over_cap() -> None:
 
 def test_consolidation_empty_pool_returns_empty() -> None:
     assert consolidate_evidence_pool([]) == []
+
+
+@pytest.mark.parametrize("k", [0, -1])
+def test_fusion_rejects_non_positive_k(k: int) -> None:
+    with pytest.raises(ValueError):
+        reciprocal_rank_fusion([chunk(A)], [], k=k)
+
+
+def test_fusion_rejects_negative_top_k() -> None:
+    with pytest.raises(ValueError):
+        reciprocal_rank_fusion([chunk(A)], [], top_k=-1)
+
+
+def test_consolidation_rejects_negative_max_chars() -> None:
+    with pytest.raises(ValueError):
+        consolidate_evidence_pool([[chunk(A)]], max_chars=-1)
+
+
+def test_consolidation_exact_cap_includes_all_exactly_fitting_chunks() -> None:
+    pool = consolidate_evidence_pool(
+        [
+            [chunk(A, "a" * 10, 0.3)],
+            [chunk(B, "b" * 10, 0.2)],
+        ],
+        max_chars=20,
+    )
+    assert ids(pool) == [A, B]
+
+
+def test_consolidation_accumulates_scores_with_augmented_assignment() -> None:
+    pool = consolidate_evidence_pool(
+        [
+            [chunk(A, "a", 0.1)],
+            [chunk(A, "a", 0.2)],
+            [chunk(A, "a", 0.3)],
+        ],
+        max_chars=10,
+    )
+    assert len(pool) == 1
+    assert pool[0].rrf_score == pytest.approx(0.6)
