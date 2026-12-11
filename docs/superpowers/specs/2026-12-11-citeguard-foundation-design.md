@@ -52,6 +52,8 @@ Frontmatter YAML obligatorio: `doc_id`, `title`, `version`, `status`, `effective
 
 Requisitos de contenido: al menos 4 referencias cruzadas explícitas entre `doc_id`; tablas con límites por región/tier; excepciones y salvedades; códigos de error y cabeceras exactas; sin lorem ipsum.
 
+Aclaración de retención: los datos de sistemas activos se conservan como máximo **30 días** desde la baja verificada, conforme a SLA-002. Las copias de seguridad cifradas se conservan **365 días** en `us-east`/`eu-west` y **180 días** en `ap-south`, contados desde la creación de cada copia. **Errata:** `docs/03-implementation-plan.md` línea 17 menciona "365 días" sin este matiz; prevalece esta aclaración.
+
 ### Gate Fase 0
 
 ```bash
@@ -136,6 +138,17 @@ Estos requisitos son obligatorios antes de exponer ingesta, orquestador o API fu
 - **Imágenes:** digests fijados y scan de vulnerabilidades en CI.
 - **Secret scanning:** ejecutado en CI sobre el repositorio y su historial.
 - **Errores:** respuestas redactadas sin detalles internos, claves ni fragmentos de datos.
+
+| Fase | Requisito | Gate verificable |
+| --- | --- | --- |
+| 2 | Ingesta: allowlist de rutas, rechazo de symlinks, límite de tamaño y topes de frontmatter | Tests de rechazo de ruta fuera de allowlist, symlink, documento sobredimensionado y frontmatter excesivo |
+| 2 | SQL parametrizado y `statement_timeout` | Revisión de queries y test de timeout |
+| 2 | Rol de aplicación no superuser | Comprobación `SELECT rolsuper` con resultado `false` |
+| 3 | Reserva atómica de presupuesto con lock | Test de concurrencia |
+| 3 | Prompt injection | Suite adversarial de prompts |
+| 3 | Timeouts y concurrencia | Test de timeout global y de semáforo |
+| 3 | Política del proveedor LLM | Configuración de proveedor sin retención ni entrenamiento |
+| 4 | Authn, authz, rate limit, IDOR y clamp de parámetros | Tests HTTP 401/403/429/404 y parámetros clampados |
 
 ## 9. Fuera de alcance
 

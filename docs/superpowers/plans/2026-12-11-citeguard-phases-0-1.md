@@ -22,7 +22,7 @@
 | `manage.py`, `src/citeguard/config/{settings,urls,asgi,env}.py` | Bootstrap Django y configuración por env |
 | `src/citeguard/features/ingestion/` | App mínima + migración `CREATE EXTENSION vector` |
 | `docker-compose.yml`, `Dockerfile`, `.env.example` | Entorno reproducible db/app |
-| `.prek.toml`, `.gitignore` | Hooks y exclusión de artefactos |
+| `prek.toml`, `.gitignore` | Hooks y exclusión de artefactos |
 | `corpus/*.md` (18) | Corpus AegisCloud con frontmatter, códigos, versiones y cross-refs |
 | `src/citeguard/core/contracts.py` | DTOs Pydantic inmutables |
 | `src/citeguard/core/chunker.py` | Frontmatter + chunking estructural |
@@ -235,7 +235,7 @@ git commit -m "feat: add django skeleton and env settings"
 ### Task 3: Tooling de calidad y entorno de ejemplo
 
 **Files:**
-- Create: `.gitignore`, `.env.example`, `.prek.toml`
+- Create: `.gitignore`, `.env.example`, `prek.toml`
 
 - [ ] **Step 1: `.gitignore`**
 
@@ -268,7 +268,7 @@ EMBEDDING_MODEL=text-embedding-3-small
 EMBEDDING_DIMENSIONS=1536
 ```
 
-- [ ] **Step 3: `.prek.toml`**
+- [ ] **Step 3: `prek.toml`**
 
 ```toml
 [[repos]]
@@ -294,7 +294,7 @@ Expected: los cuatro comandos exit 0. Si `ty` falla por un patrón válido de Dj
 - [ ] **Step 5: Commit**
 
 ```bash
-git add .gitignore .env.example .prek.toml
+git add .gitignore .env.example prek.toml
 git commit -m "chore: add quality tooling and environment template"
 ```
 
