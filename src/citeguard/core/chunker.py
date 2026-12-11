@@ -125,8 +125,12 @@ def chunk_markdown(
 
     chunks: list[ChunkDraft] = []
     for path, blocks in _split_sections(body, doc_id):
-        if any(len(block) > max_block_chars for block, _ in blocks):
-            raise ValueError(f"block exceeds max_block_chars={max_block_chars}")
+        oversized = next((block for block, _ in blocks if len(block) > max_block_chars), None)
+        if oversized is not None:
+            raise ValueError(
+                f"block in section '{path}' exceeds max_block_chars={max_block_chars} "
+                f"(size={len(oversized)})"
+            )
         carry = ""
         index = 0
         while index < len(blocks):
