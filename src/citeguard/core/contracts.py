@@ -4,7 +4,7 @@ from datetime import date
 from enum import StrEnum
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class DocumentStatus(StrEnum):
@@ -65,6 +65,13 @@ class QueryPlan(BaseModel):
     subqueries: list[SubQuery] = Field(min_length=1, max_length=4)
     rationale: str = Field(min_length=10, max_length=500)
 
+    @model_validator(mode="after")
+    def _unique_subquery_ids(self) -> "QueryPlan":
+        ids = [subquery.subquery_id for subquery in self.subqueries]
+        if len(ids) != len(set(ids)):
+            raise ValueError("subquery_id values must be unique")
+        return self
+
 
 class RetrievedChunk(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
@@ -116,6 +123,13 @@ class DraftSynthesis(BaseModel):
 
     claims: list[AttributedClaim] = Field(default_factory=list, max_length=15)
     unanswered_aspects: list[str] = Field(default_factory=list, max_length=10)
+
+    @model_validator(mode="after")
+    def _unique_claim_ids(self) -> "DraftSynthesis":
+        ids = [claim.claim_id for claim in self.claims]
+        if len(ids) != len(set(ids)):
+            raise ValueError("claim_id values must be unique")
+        return self
 
 
 class ClaimVote(BaseModel):
