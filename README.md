@@ -15,6 +15,8 @@ uv sync
 uv run pytest
 ```
 
+Los valores de `.env.example` son placeholders solo para desarrollo local; no son credenciales de producción.
+
 Comprueba que las migraciones están al día:
 
 ```bash
