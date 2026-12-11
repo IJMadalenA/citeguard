@@ -11,6 +11,7 @@ INSTALLED_APPS = [
     "django.contrib.contenttypes",
     "django.contrib.postgres",
     "citeguard.features.ingestion",
+    "citeguard.features.research",
 ]
 
 MIDDLEWARE: list[str] = [
