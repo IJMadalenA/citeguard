@@ -33,7 +33,7 @@ def verify_literal_citations(
             if (
                 chunk is not None
                 and len(citation.verbatim_quote) >= MIN_QUOTE_LENGTH
-                and quote != ""
+                and len(quote) >= MIN_QUOTE_LENGTH
                 and quote in normalize_whitespace(chunk.content)
             ):
                 valid.append(citation)
