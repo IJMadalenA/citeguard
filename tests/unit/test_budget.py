@@ -150,6 +150,64 @@ def test_check_rejects_invalid_values_without_mutation(
     assert budget.used_cost_usd == pytest.approx(0.0)
 
 
+def test_constructor_rejects_bool_max_tokens() -> None:
+    with pytest.raises(ValueError):
+        BudgetTracker(max_tokens=True, max_cost_usd=1.0)  # type: ignore[arg-type]
+
+
+def test_constructor_rejects_bool_max_cost_usd() -> None:
+    with pytest.raises(ValueError):
+        BudgetTracker(max_tokens=10, max_cost_usd=True)
+
+
+@pytest.mark.parametrize(
+    ("prompt_tokens", "completion_tokens", "cost_usd"),
+    [
+        (True, 0, 0.0),
+        (0, False, 0.0),
+        (0, 0, False),
+        (0, 0, True),
+    ],
+)
+def test_record_usage_rejects_bool_values_without_mutation(
+    prompt_tokens: int,
+    completion_tokens: int,
+    cost_usd: float,
+) -> None:
+    budget = BudgetTracker(max_tokens=100, max_cost_usd=1.0)
+    with pytest.raises(ValueError):
+        budget.record_usage(
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
+            cost_usd=cost_usd,
+        )
+    assert budget.used_tokens == 0
+    assert budget.used_cost_usd == pytest.approx(0.0)
+
+
+@pytest.mark.parametrize(
+    ("additional_tokens", "additional_cost_usd"),
+    [
+        (True, 0.0),
+        (False, 0.0),
+        (0, True),
+        (0, False),
+    ],
+)
+def test_check_rejects_bool_values_without_mutation(
+    additional_tokens: int,
+    additional_cost_usd: float,
+) -> None:
+    budget = BudgetTracker(max_tokens=100, max_cost_usd=1.0)
+    with pytest.raises(ValueError):
+        budget.check(
+            additional_tokens=additional_tokens,
+            additional_cost_usd=additional_cost_usd,
+        )
+    assert budget.used_tokens == 0
+    assert budget.used_cost_usd == pytest.approx(0.0)
+
+
 def test_budget_exceeded_error_message_is_exact() -> None:
     budget = BudgetTracker(max_tokens=10, max_cost_usd=1.0)
     with pytest.raises(BudgetExceededError) as exc_info:

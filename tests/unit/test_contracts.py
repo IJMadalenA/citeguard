@@ -109,13 +109,52 @@ def test_attributed_claim_requires_one_to_three_citations() -> None:
 
 
 def test_query_plan_requires_one_to_four_subqueries() -> None:
-    subquery = SubQuery(subquery_id="s1", semantic_query="retention policy")
-    QueryPlan(subqueries=[subquery], rationale="x" * 10)
-    QueryPlan(subqueries=[subquery] * 4, rationale="x" * 10)
+    subqueries = [
+        SubQuery(subquery_id=f"s{index}", semantic_query="retention policy")
+        for index in range(1, 6)
+    ]
+    QueryPlan(subqueries=subqueries[:1], rationale="x" * 10)
+    QueryPlan(subqueries=subqueries[:4], rationale="x" * 10)
     with pytest.raises(ValidationError):
         QueryPlan(subqueries=[], rationale="x" * 10)
     with pytest.raises(ValidationError):
-        QueryPlan(subqueries=[subquery] * 5, rationale="x" * 10)
+        QueryPlan(subqueries=subqueries, rationale="x" * 10)
+
+
+def test_query_plan_rejects_duplicate_subquery_ids() -> None:
+    first = SubQuery(subquery_id="s1", semantic_query="retention policy")
+    duplicate = SubQuery(subquery_id="s1", semantic_query="access control")
+    unique = SubQuery(subquery_id="s2", semantic_query="access control")
+
+    with pytest.raises(ValidationError):
+        QueryPlan(subqueries=[first, duplicate], rationale="x" * 10)
+
+    plan = QueryPlan(subqueries=[first, unique], rationale="x" * 10)
+    assert [item.subquery_id for item in plan.subqueries] == ["s1", "s2"]
+
+
+def test_draft_synthesis_rejects_duplicate_claim_ids() -> None:
+    first = AttributedClaim(
+        claim_id="c1",
+        statement="A sufficiently long statement.",
+        citations=[citation()],
+    )
+    duplicate = AttributedClaim(
+        claim_id="c1",
+        statement="Another sufficiently long statement.",
+        citations=[citation("y" * 15)],
+    )
+    unique = AttributedClaim(
+        claim_id="c2",
+        statement="Another sufficiently long statement.",
+        citations=[citation("y" * 15)],
+    )
+
+    with pytest.raises(ValidationError):
+        DraftSynthesis(claims=[first, duplicate])
+
+    draft = DraftSynthesis(claims=[first, unique])
+    assert [claim.claim_id for claim in draft.claims] == ["c1", "c2"]
 
 
 def test_query_plan_rationale_bounds() -> None:

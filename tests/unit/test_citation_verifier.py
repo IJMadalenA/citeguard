@@ -144,14 +144,57 @@ def test_claims_are_processed_in_order() -> None:
     [
         " " * 15,
         "\t\n" * 8,
-        "a" + " " * 14,
     ],
 )
-def test_quote_without_enough_normalized_text_is_rejected(quote: str) -> None:
+def test_all_whitespace_quote_is_rejected_even_if_raw_length_reaches_minimum(quote: str) -> None:
+    # A5 keeps the security guard: a quote that normalizes to the empty string
+    # can never be a non-empty substring of any chunk.
+    assert len(quote) >= 15
     [audited] = verify_literal_citations([claim(quote)], POOL)
     assert audited.status is ClaimStatus.REJECTED_UNGROUNDED
     assert audited.valid_citations == []
     assert len(audited.fabricated_citations) == 1
+
+
+def test_quote_with_original_length_fifteen_and_collapsed_substring_passes() -> None:
+    # A5: the >=15 gate uses the ORIGINAL string; whitespace normalization is
+    # only applied to check the substring relation.
+    quote = "Retention" + " " * 6
+    assert len(quote) == 15
+    assert normalize_whitespace(quote) == "Retention"
+    [audited] = verify_literal_citations([claim(quote)], POOL)
+    assert audited.status is ClaimStatus.PENDING_VOTING
+    assert len(audited.valid_citations) == 1
+
+
+def test_quote_shorter_than_fifteen_original_characters_is_rejected() -> None:
+    # 14 raw characters is below the A5 threshold even though it is a literal
+    # substring of the chunk. The model-level minimum is bypassed on purpose to
+    # exercise the deterministic gate directly.
+    quote = "Retention peri"
+    assert len(quote) == 14
+    short_ref = CitationRef.model_construct(chunk_id=CHUNK_ID, verbatim_quote=quote)
+    bypassed = AttributedClaim.model_construct(
+        claim_id="c1",
+        statement="Retention is 365 days.",
+        citations=[short_ref],
+    )
+    [audited] = verify_literal_citations([bypassed], POOL)
+    assert audited.status is ClaimStatus.REJECTED_UNGROUNDED
+    assert audited.valid_citations == []
+    assert len(audited.fabricated_citations) == 1
+
+
+def test_single_character_with_padding_passes_under_original_length_rule() -> None:
+    # Documented A5 change: the raw quote is 15 characters and normalizes to a
+    # non-empty substring ("a"), so it passes the deterministic gate. Only
+    # quotes whose normalized form is empty stay rejected.
+    quote = "a" + " " * 14
+    assert len(quote) == 15
+    assert normalize_whitespace(quote) == "a"
+    [audited] = verify_literal_citations([claim(quote)], POOL)
+    assert audited.status is ClaimStatus.PENDING_VOTING
+    assert len(audited.valid_citations) == 1
 
 
 def test_quote_with_normalized_length_fifteen_still_passes() -> None:

@@ -1,5 +1,6 @@
 """Structural Markdown chunker tests (pure core, Phase 1)."""
 
+import inspect
 from itertools import pairwise
 
 import pytest
@@ -191,6 +192,38 @@ def test_single_oversized_block_is_kept_whole() -> None:
     block_chunks = [chunk for chunk in chunks if block in chunk.content]
     assert len(block_chunks) == 1
     assert block_chunks[0].content.count(block) == 1
+
+
+def test_chunk_markdown_signature_exposes_max_block_chars_default() -> None:
+    signature = inspect.signature(chunk_markdown)
+    assert "max_block_chars" in signature.parameters
+    assert signature.parameters["max_block_chars"].default == 8000
+
+
+@pytest.mark.parametrize("target_chars", [0, -1])
+def test_chunk_markdown_rejects_non_positive_target_chars(target_chars: int) -> None:
+    with pytest.raises(ValueError):
+        chunk_markdown("A paragraph.", "RFC-001", target_chars=target_chars)
+
+
+def test_chunk_markdown_rejects_negative_overlap_chars() -> None:
+    with pytest.raises(ValueError):
+        chunk_markdown("A paragraph.", "RFC-001", overlap_chars=-1)
+
+
+def test_chunk_markdown_rejects_individual_block_over_default_max_block_chars() -> None:
+    block = "Z" * 8001
+    text = "# RFC-905 — Huge\n\n## Block\n\n" + block + "\n"
+    with pytest.raises(ValueError):
+        chunk_markdown(text, "RFC-905", target_chars=100)
+
+
+def test_chunk_markdown_accepts_individual_block_at_default_max_block_chars_boundary() -> None:
+    block = "Z" * 8000
+    text = "# RFC-906 — Boundary\n\n## Block\n\n" + block + "\n"
+    chunks = chunk_markdown(text, "RFC-906", target_chars=100)
+    assert len(chunks) == 1
+    assert chunks[0].content == block
 
 
 def test_chunk_indices_are_global_and_sequential() -> None:

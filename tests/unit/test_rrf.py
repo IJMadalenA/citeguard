@@ -12,7 +12,13 @@ B = "00000000-0000-0000-0000-00000000000b"
 C = "00000000-0000-0000-0000-00000000000c"
 
 
-def chunk(chunk_id: str, content: str = "content", score: float = 0.0) -> RetrievedChunk:
+def chunk(
+    chunk_id: str,
+    content: str = "content",
+    score: float = 0.0,
+    dense_rank: int | None = None,
+    lexical_rank: int | None = None,
+) -> RetrievedChunk:
     return RetrievedChunk(
         chunk_id=UUID(chunk_id),
         doc_id="RFC-001",
@@ -21,6 +27,8 @@ def chunk(chunk_id: str, content: str = "content", score: float = 0.0) -> Retrie
         status=DocumentStatus.ACTIVE,
         section_path="RFC-001 > Scope",
         content=content,
+        dense_rank=dense_rank,
+        lexical_rank=lexical_rank,
         rrf_score=score,
     )
 
@@ -102,13 +110,44 @@ def test_consolidation_stops_at_first_chunk_that_does_not_fit() -> None:
     assert ids(pool) == [A]
 
 
-def test_consolidation_always_keeps_first_chunk_even_when_over_cap() -> None:
-    pool = consolidate_evidence_pool([[chunk(A, "a" * 100, 1.0)]], max_chars=10)
+def test_consolidation_rejects_individual_chunk_over_max_chars() -> None:
+    with pytest.raises(ValueError):
+        consolidate_evidence_pool([[chunk(A, "a" * 100, 1.0)]], max_chars=10)
+
+
+def test_consolidation_accepts_individual_chunk_exactly_at_max_chars() -> None:
+    pool = consolidate_evidence_pool([[chunk(A, "a" * 10, 1.0)]], max_chars=10)
     assert ids(pool) == [A]
+
+
+def test_consolidation_rejects_zero_max_chars_with_content() -> None:
+    with pytest.raises(ValueError):
+        consolidate_evidence_pool([[chunk(A, "a", 0.0)]], max_chars=0)
 
 
 def test_consolidation_empty_pool_returns_empty() -> None:
     assert consolidate_evidence_pool([]) == []
+    assert consolidate_evidence_pool([], max_chars=0) == []
+
+
+def test_fusion_preserves_ranks_from_both_branches() -> None:
+    dense_hit = chunk(A, "a" * 10, dense_rank=5)
+    lexical_hit = chunk(A, "a" * 10, lexical_rank=3)
+
+    [merged] = reciprocal_rank_fusion([dense_hit], [lexical_hit], top_k=1)
+
+    assert merged.dense_rank == 5
+    assert merged.lexical_rank == 3
+
+
+def test_fusion_leaves_missing_branch_rank_as_none() -> None:
+    [only_dense] = reciprocal_rank_fusion([chunk(A, dense_rank=2)], [], top_k=1)
+    assert only_dense.dense_rank == 2
+    assert only_dense.lexical_rank is None
+
+    [only_lexical] = reciprocal_rank_fusion([], [chunk(B, lexical_rank=4)], top_k=1)
+    assert only_lexical.dense_rank is None
+    assert only_lexical.lexical_rank == 4
 
 
 @pytest.mark.parametrize("k", [-1, -60])

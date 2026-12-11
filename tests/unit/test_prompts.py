@@ -1,8 +1,12 @@
 """Pure prompt-builder tests (no LLM calls)."""
 
+import json
+from typing import Any
+from uuid import UUID
+
 import pytest
 
-from citeguard.core.contracts import SubQuery
+from citeguard.core.contracts import DocumentStatus, RetrievedChunk, SubQuery
 from citeguard.core.prompts import (
     build_grader_messages,
     build_planner_messages,
@@ -14,6 +18,15 @@ VERIFIER_ROLES = (
     "strict_entailment",
     "numeric_scope_auditor",
     "adversarial_skeptic",
+)
+
+RETRIEVAL_GRADE_KEYS = (
+    "relevant_chunk_ids",
+    "coverage",
+    "missing_information",
+    "refined_semantic_query",
+    "refined_lexical_keywords",
+    "follow_doc_ids",
 )
 
 
@@ -28,6 +41,35 @@ def assert_message_shape(messages: list[dict[str, str]]) -> None:
     assert messages[-1]["role"] == "user"
 
 
+def retrieved_chunk(
+    chunk_id: str,
+    doc_id: str = "RFC-001",
+    section_path: str = "RFC-001 > Scope",
+    content: str = "Content",
+) -> RetrievedChunk:
+    return RetrievedChunk(
+        chunk_id=UUID(chunk_id),
+        doc_id=doc_id,
+        title="Title",
+        version="1.0",
+        status=DocumentStatus.ACTIVE,
+        section_path=section_path,
+        content=content,
+        rrf_score=0.0,
+    )
+
+
+def chunk_entries(value: Any) -> list[dict[str, Any]]:
+    """Find every chunk-shaped mapping anywhere in a decoded JSON payload."""
+    if isinstance(value, dict):
+        if "chunk_id" in value and "content" in value:
+            return [value]
+        return [entry for nested in value.values() for entry in chunk_entries(nested)]
+    if isinstance(value, list):
+        return [entry for nested in value for entry in chunk_entries(nested)]
+    return []
+
+
 def test_planner_messages_include_question() -> None:
     question = "¿Qué retención aplica a POL-001?"
     messages = build_planner_messages(question)
@@ -35,12 +77,61 @@ def test_planner_messages_include_question() -> None:
     assert question in messages[-1]["content"]
 
 
-def test_grader_messages_include_subquery_and_chunks() -> None:
+def test_planner_system_requests_query_plan_json_schema() -> None:
+    system = build_planner_messages("question")[0]["content"].lower()
+    assert "json" in system
+    for key in (
+        "subqueries",
+        "rationale",
+        "subquery_id",
+        "semantic_query",
+        "lexical_keywords",
+        "filters",
+    ):
+        assert key in system
+
+
+def test_grader_messages_include_subquery_and_full_chunk_pool() -> None:
     subquery = SubQuery(subquery_id="s1", semantic_query="retention policy")
-    messages = build_grader_messages(subquery, "chunk text")
+    chunks = [
+        retrieved_chunk(
+            "00000000-0000-0000-0000-000000000001",
+            doc_id="POL-001",
+            section_path="POL-001 > Retention",
+            content="Retention period is 365 days.",
+        ),
+        retrieved_chunk(
+            "00000000-0000-0000-0000-000000000002",
+            doc_id="RFC-004",
+            section_path="RFC-004 > Keys",
+            content="Rotación de claves cada 90 días.",
+        ),
+    ]
+
+    messages = build_grader_messages(subquery, chunks)
     assert_message_shape(messages)
-    assert "retention policy" in messages[-1]["content"]
-    assert "chunk text" in messages[-1]["content"]
+    user = messages[-1]["content"]
+    payload = json.loads(user)
+    entries = chunk_entries(payload)
+
+    assert len(entries) == len(chunks)
+    by_id = {entry["chunk_id"]: entry for entry in entries}
+    assert set(by_id) == {str(chunk.chunk_id) for chunk in chunks}
+    for chunk in chunks:
+        entry = by_id[str(chunk.chunk_id)]
+        assert entry["doc_id"] == chunk.doc_id
+        assert entry["section_path"] == chunk.section_path
+        assert entry["content"] == chunk.content
+    assert subquery.subquery_id in user
+    assert subquery.semantic_query in user
+
+
+def test_grader_system_requests_retrieval_grade_json_schema() -> None:
+    subquery = SubQuery(subquery_id="s1", semantic_query="retention policy")
+    system = build_grader_messages(subquery, [])[0]["content"].lower()
+    assert "json" in system
+    for key in RETRIEVAL_GRADE_KEYS:
+        assert key in system
 
 
 def test_synthesizer_messages_include_question_evidence_and_citation_requirement() -> None:
@@ -53,9 +144,32 @@ def test_synthesizer_messages_include_question_evidence_and_citation_requirement
     assert "verbatim_quote" in combined
 
 
+def test_synthesizer_system_requests_draft_json_schema_and_verbatim_markdown_copying() -> None:
+    system = build_synthesizer_messages("question", "chunk text")[0]["content"]
+    lowered = system.lower()
+    assert "json" in lowered
+    for key in (
+        "claims",
+        "claim_id",
+        "statement",
+        "citations",
+        "chunk_id",
+        "verbatim_quote",
+        "unanswered_aspects",
+    ):
+        assert key in lowered
+    assert "markdown" in lowered
+    assert "**" in system
+    assert "`" in system
+    assert any(
+        marker in lowered
+        for marker in ("exactamente", "literal", "sin normalizar", "sin normalización")
+    )
+
+
 def test_verifier_profiles_are_distinct_and_specific() -> None:
     systems = {
-        role: build_verifier_messages(role, "claim", "evidence")[0]["content"]
+        role: build_verifier_messages(role, "c1", "claim", "evidence")[0]["content"]
         for role in VERIFIER_ROLES
     }
     assert len(set(systems.values())) == 3
@@ -68,14 +182,24 @@ def test_verifier_profiles_are_distinct_and_specific() -> None:
     assert "adversarial" in adversarial or "esceptic" in adversarial or "escéptic" in adversarial
 
 
-def test_verifier_messages_include_claim_and_evidence() -> None:
+def test_verifier_system_requests_ballot_json_schema() -> None:
     for role in VERIFIER_ROLES:
-        messages = build_verifier_messages(role, "claim text", "evidence text")
+        system = build_verifier_messages(role, "c1", "claim", "evidence")[0]["content"].lower()
+        assert "json" in system
+        for key in ("votes", "claim_id", "verdict", "reason"):
+            assert key in system
+
+
+def test_verifier_messages_include_claim_fields_and_evidence() -> None:
+    for role in VERIFIER_ROLES:
+        messages = build_verifier_messages(role, "c1", "claim text", "evidence text")
         assert_message_shape(messages)
-        assert "claim text" in messages[-1]["content"]
-        assert "evidence text" in messages[-1]["content"]
+        payload = json.loads(messages[-1]["content"])
+        assert payload["claim_id"] == "c1"
+        assert payload["statement"] == "claim text"
+        assert payload["evidence"] == "evidence text"
 
 
 def test_invalid_verifier_role_raises_value_error() -> None:
     with pytest.raises(ValueError):
-        build_verifier_messages("unknown_profile", "claim", "evidence")
+        build_verifier_messages("unknown_profile", "c1", "claim", "evidence")

@@ -72,6 +72,14 @@ def ballot(claim_id: str, verdict: VoteVerdict) -> VerifierBallot:
     )
 
 
+def nested_mappings(value: object) -> list[dict[str, object]]:
+    if isinstance(value, dict):
+        return [value, *(item for nested in value.values() for item in nested_mappings(nested))]
+    if isinstance(value, list):
+        return [item for nested in value for item in nested_mappings(nested)]
+    return []
+
+
 def suffix_prefix_overlap(left: str, right: str, limit: int | None = None) -> int:
     maximum = min(len(left), len(right)) if limit is None else min(limit, len(left), len(right))
     for size in range(maximum, 0, -1):
@@ -82,9 +90,16 @@ def suffix_prefix_overlap(left: str, right: str, limit: int | None = None) -> in
 
 def test_public_function_signatures_and_defaults() -> None:
     chunk_sig = inspect.signature(chunk_markdown)
-    assert list(chunk_sig.parameters) == ["text", "doc_id", "target_chars", "overlap_chars"]
+    assert list(chunk_sig.parameters) == [
+        "text",
+        "doc_id",
+        "target_chars",
+        "overlap_chars",
+        "max_block_chars",
+    ]
     assert chunk_sig.parameters["target_chars"].default == 1100
     assert chunk_sig.parameters["overlap_chars"].default == 150
+    assert chunk_sig.parameters["max_block_chars"].default == 8000
 
     fusion_sig = inspect.signature(reciprocal_rank_fusion)
     assert list(fusion_sig.parameters) == ["dense_hits", "lexical_hits", "k", "top_k"]
@@ -203,38 +218,62 @@ def test_voting_single_contradicted_vote_prevents_verification() -> None:
     assert len(contradicted) == 1
 
 
-def test_prompt_verifier_profiles_have_expected_keywords() -> None:
-    strict = build_verifier_messages("strict_entailment", "claim", "evidence")[0]["content"]
-    numeric = build_verifier_messages("numeric_scope_auditor", "claim", "evidence")[0]["content"]
-    adversarial = build_verifier_messages("adversarial_skeptic", "claim", "evidence")[0]["content"]
+def test_prompt_verifier_profiles_declare_ballot_schema() -> None:
+    strict = build_verifier_messages("strict_entailment", "c1", "claim", "evidence")[0]["content"]
+    numeric = build_verifier_messages("numeric_scope_auditor", "c1", "claim", "evidence")[0][
+        "content"
+    ]
+    adversarial = build_verifier_messages("adversarial_skeptic", "c1", "claim", "evidence")[0][
+        "content"
+    ]
 
-    assert "implicación lógica" in strict
-    assert "entailment" in strict
-    assert "cifras" in numeric
-    assert "plazos" in numeric
-    assert "unidades" in numeric
-    assert "salvedades" in adversarial
-    assert "contradicciones" in adversarial
+    assert len({strict, numeric, adversarial}) == 3
+    for system in (strict, numeric, adversarial):
+        lowered = system.lower()
+        for key in ("votes", "claim_id", "verdict", "reason", "json"):
+            assert key in lowered
 
 
-def test_prompt_exact_system_phrases_and_citation_instructions() -> None:
-    planner = build_planner_messages("question")[0]["content"]
+def test_prompt_systems_declare_required_json_schemas() -> None:
+    planner = build_planner_messages("question")[0]["content"].lower()
     grader = build_grader_messages(
         SubQuery(subquery_id="s1", semantic_query="retention policy"),
-        "chunk text",
-    )[0]["content"]
-    synthesizer = build_synthesizer_messages("question", "chunk text")[0]["content"]
+        [],
+    )[0]["content"].lower()
+    synthesizer = build_synthesizer_messages("question", "chunk text")[0]["content"].lower()
 
-    assert "Eres el planificador de búsqueda." in planner
-    assert "máximo de cuatro subconsultas." in planner
-    assert "Eres el evaluador de recuperación." in grader
-    assert "clasifica la cobertura como sufficient, partial o insufficient." in grader
-    assert (
-        "Cada cita debe incluir chunk_id y verbatim_quote, copiada literalmente del "
-        "fragmento citado." in synthesizer
+    assert "json" in planner
+    for key in ("subqueries", "rationale", "subquery_id", "semantic_query"):
+        assert key in planner
+
+    assert "json" in grader
+    for key in (
+        "relevant_chunk_ids",
+        "coverage",
+        "missing_information",
+        "refined_semantic_query",
+        "refined_lexical_keywords",
+        "follow_doc_ids",
+    ):
+        assert key in grader
+
+    assert "json" in synthesizer
+    for key in (
+        "claims",
+        "claim_id",
+        "statement",
+        "citations",
+        "chunk_id",
+        "verbatim_quote",
+    ):
+        assert key in synthesizer
+    assert "markdown" in synthesizer
+    assert any(
+        marker in synthesizer
+        for marker in ("exactamente", "literal", "sin normalizar", "sin normalización")
     )
     for system in (planner, grader, synthesizer):
-        assert "No inventes datos" in system
+        assert "no inventes datos" in system
 
 
 def test_prompt_unicode_is_not_escaped_in_user_content() -> None:
@@ -244,29 +283,27 @@ def test_prompt_unicode_is_not_escaped_in_user_content() -> None:
     assert "\\u00bf" not in planner_user
 
     subquery = SubQuery(subquery_id="s1", semantic_query="¿cifras y plazos?")
-    grader_user = build_grader_messages(subquery, "ñandú 🚀")[-1]["content"]
+    grader_user = build_grader_messages(subquery, [chunk(A, "ñandú 🚀")])[-1]["content"]
     assert "¿" in grader_user
     assert "\\u00bf" not in grader_user
     assert "ñandú" in grader_user
 
 
-def test_grader_payload_has_exact_json_keys() -> None:
+def test_grader_payload_contains_full_chunk_objects() -> None:
     subquery = SubQuery(subquery_id="s1", semantic_query="retention policy")
-    payload = json.loads(build_grader_messages(subquery, "chunk text")[-1]["content"])
-    assert set(payload) == {"subquery", "chunk"}
-    assert payload["chunk"] == "chunk text"
-    assert set(payload["subquery"]) == {
-        "subquery_id",
-        "semantic_query",
-        "lexical_keywords",
-        "filters",
-    }
-    assert set(payload["subquery"]["filters"]) == {"doc_status", "category", "doc_ids"}
+    payload = json.loads(build_grader_messages(subquery, [chunk(A, "chunk text")])[-1]["content"])
+    chunk_mappings = [mapping for mapping in nested_mappings(payload) if "chunk_id" in mapping]
+    assert len(chunk_mappings) == 1
+    entry = chunk_mappings[0]
+    assert entry["chunk_id"] == str(A)
+    assert entry["doc_id"] == "RFC-001"
+    assert entry["section_path"] == "RFC-001 > Scope"
+    assert entry["content"] == "chunk text"
 
 
 def test_invalid_verifier_role_message_is_exact() -> None:
     with pytest.raises(ValueError) as exc_info:
-        build_verifier_messages("unknown_profile", "claim", "evidence")
+        build_verifier_messages("unknown_profile", "c1", "claim", "evidence")
     assert str(exc_info.value) == "unknown verifier role: unknown_profile"
 
 

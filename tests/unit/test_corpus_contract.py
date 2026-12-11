@@ -3,9 +3,12 @@
 from pathlib import Path
 
 from citeguard.core.chunker import parse_frontmatter
+from citeguard.core.contracts import DocumentStatus
 from citeguard.core.cross_refs import extract_cross_references
 
 CORPUS_DIR = Path(__file__).resolve().parents[2] / "corpus"
+
+REQUIRED_IDENTIFIERS = ("ERR_AUTH_4011", "ERR_RL_4291", "X-Aegis-Sig-256")
 
 
 def corpus_files() -> list[Path]:
@@ -53,3 +56,32 @@ def test_corpus_cross_references_are_internal_and_at_least_four() -> None:
 
     assert len(references) >= 4
     assert references <= known_doc_ids
+
+
+def test_every_deprecated_document_has_an_active_version_of_the_same_doc_id() -> None:
+    active_doc_ids: set[str] = set()
+    deprecated_doc_ids: set[str] = set()
+    for path in corpus_files():
+        meta, _ = parse_frontmatter(path.read_text(encoding="utf-8"))
+        if meta.status is DocumentStatus.ACTIVE:
+            active_doc_ids.add(meta.doc_id)
+        elif meta.status is DocumentStatus.DEPRECATED:
+            deprecated_doc_ids.add(meta.doc_id)
+
+    assert deprecated_doc_ids, "corpus should exercise deprecated versions"
+    assert deprecated_doc_ids <= active_doc_ids
+
+
+def test_corpus_contains_required_contract_identifiers() -> None:
+    corpus_text = "\n".join(path.read_text(encoding="utf-8") for path in corpus_files())
+    missing = [identifier for identifier in REQUIRED_IDENTIFIERS if identifier not in corpus_text]
+    assert missing == []
+
+
+def test_corpus_version_pairs_are_unique_per_doc_id() -> None:
+    keys: list[tuple[str, str]] = []
+    for path in corpus_files():
+        meta, _ = parse_frontmatter(path.read_text(encoding="utf-8"))
+        keys.append((meta.doc_id, meta.version))
+
+    assert len(keys) == len(set(keys))
