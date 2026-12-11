@@ -110,7 +110,7 @@ def _auto_retrieval_grade(messages: Sequence[LLMMessage]) -> RetrievalGrade:
 
 
 _CHUNK_BLOCK = re.compile(
-    r"chunk_id:\s*(\S+)\s*\ncontent:\n(.*?)(?:\n\n---\n\n|\n<<<EVIDENCE_END>>>|\Z)",
+    r"chunk_id:\s*(\S+).*?\ncontent:\n(.*?)(?:\n\n---\n\n|\n<<<EVIDENCE_END>>>|\Z)",
     re.DOTALL,
 )
 
