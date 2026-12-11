@@ -29,11 +29,11 @@ def verify_literal_citations(
         fabricated: list[CitationRef] = []
         for citation in claim.citations:
             chunk = pool_by_id.get(citation.chunk_id)
-            quote = citation.verbatim_quote
+            quote = normalize_whitespace(citation.verbatim_quote)
             if (
                 chunk is not None
                 and len(quote) >= MIN_QUOTE_LENGTH
-                and normalize_whitespace(quote) in normalize_whitespace(chunk.content)
+                and quote in normalize_whitespace(chunk.content)
             ):
                 valid.append(citation)
             else:
