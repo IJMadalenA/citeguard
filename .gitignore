@@ -1,4 +1,6 @@
 .env
+.env.*
+!.env.example
 .venv/
 __pycache__/
 *.pyc
@@ -12,3 +14,6 @@ evals/reports/
 .projectmem/watch.pid
 .projectmem/watch.log
 .projectmem/structure.json
+*.pem
+*.key
+secrets/
