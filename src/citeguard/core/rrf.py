@@ -1,0 +1,51 @@
+"""Reciprocal rank fusion and evidence consolidation for the pure core."""
+
+from uuid import UUID
+
+from citeguard.core.contracts import RetrievedChunk
+
+
+def reciprocal_rank_fusion(
+    dense_hits: list[RetrievedChunk],
+    lexical_hits: list[RetrievedChunk],
+    k: int = 60,
+    top_k: int = 6,
+) -> list[RetrievedChunk]:
+    """Fuse two ranked lists with 1-based ranks, deduplicating by chunk_id."""
+    scores: dict[UUID, float] = {}
+    first_seen: dict[UUID, RetrievedChunk] = {}
+    for hits in (dense_hits, lexical_hits):
+        for rank, hit in enumerate(hits, start=1):
+            chunk_id = hit.chunk_id
+            scores[chunk_id] = scores.get(chunk_id, 0.0) + 1.0 / (k + rank)
+            first_seen.setdefault(chunk_id, hit)
+    ordered = sorted(scores, key=lambda chunk_id: (-scores[chunk_id], str(chunk_id)))
+    return [
+        first_seen[chunk_id].model_copy(update={"rrf_score": scores[chunk_id]})
+        for chunk_id in ordered[:top_k]
+    ]
+
+
+def consolidate_evidence_pool(
+    per_subquery_chunks: list[list[RetrievedChunk]],
+    max_chars: int = 24000,
+) -> list[RetrievedChunk]:
+    """Sum scores per chunk_id, order descending, and cap accumulated content length."""
+    scores: dict[UUID, float] = {}
+    first_seen: dict[UUID, RetrievedChunk] = {}
+    for chunks in per_subquery_chunks:
+        for item in chunks:
+            chunk_id = item.chunk_id
+            scores[chunk_id] = scores.get(chunk_id, 0.0) + item.rrf_score
+            first_seen.setdefault(chunk_id, item)
+    ordered = sorted(scores, key=lambda chunk_id: (-scores[chunk_id], str(chunk_id)))
+
+    selected: list[RetrievedChunk] = []
+    total_chars = 0
+    for position, chunk_id in enumerate(ordered):
+        item = first_seen[chunk_id]
+        if position > 0 and total_chars + len(item.content) > max_chars:
+            break
+        selected.append(item.model_copy(update={"rrf_score": scores[chunk_id]}))
+        total_chars += len(item.content)
+    return selected
