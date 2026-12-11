@@ -41,6 +41,8 @@ dev = [
 [tool.ruff]
 line-length = 100
 target-version = "py313"
+# Docs are source of truth; ruff would reformat embedded Python snippets.
+extend-exclude = ["docs"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
