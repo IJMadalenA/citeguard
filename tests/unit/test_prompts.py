@@ -1,6 +1,7 @@
 """Pure prompt-builder tests (no LLM calls)."""
 
 import pytest
+
 from citeguard.core.contracts import SubQuery
 from citeguard.core.prompts import (
     build_grader_messages,

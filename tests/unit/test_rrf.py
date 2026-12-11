@@ -3,6 +3,7 @@
 from uuid import UUID
 
 import pytest
+
 from citeguard.core.contracts import DocumentStatus, RetrievedChunk
 from citeguard.core.rrf import consolidate_evidence_pool, reciprocal_rank_fusion
 

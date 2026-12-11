@@ -3,9 +3,10 @@
 from itertools import pairwise
 
 import pytest
-from citeguard.core.chunker import chunk_markdown, parse_frontmatter, sha256_text
-from citeguard.core.contracts import DocumentStatus
 from pydantic import ValidationError
+
+from citeguard.core.chunker import chunk_markdown, parse_frontmatter, sha256_text
+from citeguard.core.contracts import ChunkDraft, DocumentStatus
 
 SAMPLE = """---
 doc_id: RFC-900
@@ -104,8 +105,8 @@ def test_chunk_markdown_strips_frontmatter_and_accepts_body() -> None:
     _, body = parse_frontmatter(SAMPLE)
     body_chunks = chunk_markdown(body, "RFC-900")
 
-    def summary(chunks: list[object]) -> list[tuple[int, str, str]]:
-        return [(c.chunk_index, c.section_path, c.content) for c in chunks]  # type: ignore[attr-defined]
+    def summary(chunks: list[ChunkDraft]) -> list[tuple[int, str, str]]:
+        return [(c.chunk_index, c.section_path, c.content) for c in chunks]
 
     assert summary(full_chunks) == summary(body_chunks)
     assert all("doc_id: RFC-900" not in chunk.content for chunk in full_chunks)

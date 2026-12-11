@@ -4,6 +4,8 @@ from datetime import date
 from uuid import UUID
 
 import pytest
+from pydantic import ValidationError
+
 from citeguard.core.contracts import (
     AttributedClaim,
     AuditedClaim,
@@ -24,7 +26,6 @@ from citeguard.core.contracts import (
     VerifierBallot,
     VoteVerdict,
 )
-from pydantic import ValidationError
 
 CHUNK_ID = UUID("00000000-0000-0000-0000-000000000001")
 
@@ -44,7 +45,7 @@ def document_meta(**overrides: object) -> DocumentMeta:
         "tags": ["auth"],
     }
     values.update(overrides)
-    return DocumentMeta(**values)
+    return DocumentMeta.model_validate(values)
 
 
 def retrieved_chunk(**overrides: object) -> RetrievedChunk:
@@ -59,19 +60,19 @@ def retrieved_chunk(**overrides: object) -> RetrievedChunk:
         "rrf_score": 0.0,
     }
     values.update(overrides)
-    return RetrievedChunk(**values)
+    return RetrievedChunk.model_validate(values)
 
 
 def test_models_are_frozen() -> None:
     filters = SearchFilters()
     with pytest.raises(ValidationError) as exc_info:
-        filters.category = "security"  # type: ignore[misc]
+        filters.category = "security"  # ty: ignore[invalid-assignment]
     assert exc_info.value.errors()[0]["type"] == "frozen_instance"
 
 
 def test_models_forbid_extra_fields() -> None:
     with pytest.raises(ValidationError) as exc_info:
-        SearchFilters(unknown="value")  # type: ignore[call-arg]
+        SearchFilters(unknown="value")  # ty: ignore[unknown-argument]
     assert exc_info.value.errors()[0]["type"] == "extra_forbidden"
 
 
