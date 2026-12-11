@@ -45,8 +45,9 @@ Todo dato en reposo usa AES-256-GCM, incluidas las copias de seguridad. No se pe
 
 ## 5. Retención y borrado
 
-- El ciphertext y su DEK envuelta se conservan según POL-001: 365 días en `us-east` y `eu-west`, 180 días en `ap-south`.
+- El ciphertext de las copias de seguridad y snapshots, junto con su DEK envuelta, se conserva según POL-001: 365 días en `us-east` y `eu-west`, 180 días en `ap-south`, contados desde la creación de cada copia.
 - Las copias de seguridad cifradas expiran en los mismos plazos regionales.
+- Los datos operativos se eliminan en un plazo máximo de **30 días** desde la verificación de la baja, conforme a SLA-002; la baja no implica el borrado inmediato de las copias.
 - La destrucción de la DEK de un objeto o copia constituye **borrado criptográfico** y es irreversible.
 - No se conservan claves en claro junto a los datos cifrados.
 

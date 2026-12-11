@@ -18,13 +18,13 @@ Esta versión sustituye a POL-001 versión 1.0 (90 días).
 
 ## 2. Plazos por región
 
-| Región | Datos de cuenta | Copias de seguridad cifradas | Nota |
+| Región | Datos de sistemas activos | Copias de seguridad cifradas | Nota |
 | --- | --- | --- | --- |
-| `us-east` | 365 días | 365 días | Plazo general |
-| `eu-west` | 365 días | 365 días | Plazo general |
-| `ap-south` | 180 días | 180 días | Requisito local de retención |
+| `us-east` | Máximo **30 días** desde la baja verificada | 365 días desde la creación de la copia | Plazo general para copias |
+| `eu-west` | Máximo **30 días** desde la baja verificada | 365 días desde la creación de la copia | Plazo general para copias |
+| `ap-south` | Máximo **30 días** desde la baja verificada | 180 días desde la creación de la copia | Requisito local para copias |
 
-El plazo se cuenta desde la verificación de la baja de la cuenta o desde la creación de la copia, según corresponda.
+Los datos de los sistemas activos se eliminan en un plazo máximo de **30 días** desde la verificación de la baja, conforme a SLA-002, en todas las regiones. El plazo de las copias de seguridad cifradas se cuenta desde la creación de cada copia.
 
 ## 3. Baja de cuenta
 
