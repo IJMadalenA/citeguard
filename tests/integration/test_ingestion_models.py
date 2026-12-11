@@ -30,7 +30,7 @@ def _document(**overrides: object) -> Document:
         "content_sha256": "a" * 64,
     }
     values.update(overrides)
-    return Document.objects.create(**values)
+    return Document.objects.create(**values)  # ty: ignore[missing-attribute]
 
 
 def _chunk(document: Document, chunk_index: int = 0, **overrides: object) -> DocumentChunk:
@@ -43,7 +43,7 @@ def _chunk(document: Document, chunk_index: int = 0, **overrides: object) -> Doc
         "embedding": _embedding(0.01),
     }
     values.update(overrides)
-    return DocumentChunk.objects.create(**values)
+    return DocumentChunk.objects.create(**values)  # ty: ignore[missing-attribute]
 
 
 @pytest.mark.django_db(transaction=True)
@@ -51,7 +51,7 @@ def test_document_and_chunk_round_trip_with_1536_dimension_embedding():
     document = _document()
     chunk = _chunk(document)
 
-    stored = DocumentChunk.objects.select_related("document").get(pk=chunk.pk)
+    stored = DocumentChunk.objects.select_related("document").get(pk=chunk.pk)  # ty: ignore[missing-attribute]
 
     assert isinstance(document.id, uuid.UUID)
     assert isinstance(stored.id, uuid.UUID)
@@ -69,7 +69,7 @@ def test_duplicate_doc_id_and_version_is_rejected():
     with pytest.raises(IntegrityError), transaction.atomic():
         _document(source_path="corpus/RFC-900-model-copy.md")
 
-    assert Document.objects.count() == 1
+    assert Document.objects.count() == 1  # ty: ignore[missing-attribute]
 
 
 @pytest.mark.django_db(transaction=True)
@@ -80,7 +80,7 @@ def test_duplicate_document_and_chunk_index_is_rejected():
     with pytest.raises(IntegrityError), transaction.atomic():
         _chunk(document, chunk_index=0, content="Duplicate index.")
 
-    assert DocumentChunk.objects.count() == 1
+    assert DocumentChunk.objects.count() == 1  # ty: ignore[missing-attribute]
 
 
 @pytest.mark.django_db(transaction=True)
@@ -90,7 +90,7 @@ def test_embedding_with_wrong_dimension_is_rejected():
     with pytest.raises(DataError):
         _chunk(document, embedding=[0.1, 0.2, 0.3])
 
-    assert DocumentChunk.objects.count() == 0
+    assert DocumentChunk.objects.count() == 0  # ty: ignore[missing-attribute]
 
 
 @pytest.mark.django_db(transaction=True)

@@ -5,6 +5,9 @@ from pathlib import Path
 
 import pytest
 from asgiref.sync import sync_to_async
+from django.db import connection
+
+from citeguard.features.ingestion.models import Document, DocumentChunk
 from citeguard.features.ingestion.service import (
     MAX_DOCUMENT_BYTES,
     MAX_FRONTMATTER_BYTES,
@@ -18,9 +21,6 @@ from citeguard.features.ingestion.service import (
     resolve_document_path,
 )
 from citeguard.infra.llm.fake import FakeEmbeddingProvider
-from django.db import connection
-
-from citeguard.features.ingestion.models import Document, DocumentChunk
 
 EMBEDDING_DIMENSIONS = 1536
 
@@ -96,10 +96,10 @@ async def test_initial_ingestion_persists_documents_chunks_and_embeddings(sample
     assert report.chunks_written > 0
     assert len(report.embedded_texts) == report.chunks_written
     assert all(isinstance(text, str) and text for text in report.embedded_texts)
-    assert await Document.objects.acount() == 2
-    assert await DocumentChunk.objects.acount() == report.chunks_written
+    assert await Document.objects.acount() == 2  # ty: ignore[missing-attribute]
+    assert await DocumentChunk.objects.acount() == report.chunks_written  # ty: ignore[missing-attribute]
 
-    chunk = await DocumentChunk.objects.select_related("document").afirst()
+    chunk = await DocumentChunk.objects.select_related("document").afirst()  # ty: ignore[missing-attribute]
     assert chunk is not None
     assert len(chunk.embedding) == EMBEDDING_DIMENSIONS
 
@@ -111,9 +111,9 @@ async def test_reingesting_unchanged_corpus_skips_every_document(sample_docs: Pa
     first = await service.ingest_path(sample_docs)
     assert first.created == 2
 
-    documents_before = [document async for document in Document.objects.order_by("doc_id")]
+    documents_before = [document async for document in Document.objects.order_by("doc_id")]  # ty: ignore[missing-attribute]
     sha_before = {document.doc_id: document.content_sha256 for document in documents_before}
-    chunks_before = await DocumentChunk.objects.acount()
+    chunks_before = await DocumentChunk.objects.acount()  # ty: ignore[missing-attribute]
     embeddings.texts.clear()
 
     second = await service.ingest_path(sample_docs)
@@ -124,10 +124,10 @@ async def test_reingesting_unchanged_corpus_skips_every_document(sample_docs: Pa
     assert second.skipped == 2
     assert second.embedded_texts == []
     assert embeddings.texts == []
-    assert await Document.objects.acount() == 2
-    assert await DocumentChunk.objects.acount() == chunks_before
+    assert await Document.objects.acount() == 2  # ty: ignore[missing-attribute]
+    assert await DocumentChunk.objects.acount() == chunks_before  # ty: ignore[missing-attribute]
 
-    documents_after = [document async for document in Document.objects.order_by("doc_id")]
+    documents_after = [document async for document in Document.objects.order_by("doc_id")]  # ty: ignore[missing-attribute]
     sha_after = {document.doc_id: document.content_sha256 for document in documents_after}
     assert sha_after == sha_before
 
@@ -138,12 +138,12 @@ async def test_modified_document_replaces_its_chunks_and_only_reembeds_it(sample
     service = IngestionService(embeddings)
     await service.ingest_path(sample_docs)
 
-    alpha = await Document.objects.aget(doc_id="RFC-900")
-    beta = await Document.objects.aget(doc_id="RFC-901")
+    alpha = await Document.objects.aget(doc_id="RFC-900")  # ty: ignore[missing-attribute]
+    beta = await Document.objects.aget(doc_id="RFC-901")  # ty: ignore[missing-attribute]
     alpha_sha_before = alpha.content_sha256
     beta_sha_before = beta.content_sha256
-    old_alpha_ids = {chunk.id async for chunk in DocumentChunk.objects.filter(document=alpha)}
-    beta_ids = {chunk.id async for chunk in DocumentChunk.objects.filter(document=beta)}
+    old_alpha_ids = {chunk.id async for chunk in DocumentChunk.objects.filter(document=alpha)}  # ty: ignore[missing-attribute]
+    beta_ids = {chunk.id async for chunk in DocumentChunk.objects.filter(document=beta)}  # ty: ignore[missing-attribute]
     assert old_alpha_ids
     assert beta_ids
 
@@ -161,14 +161,14 @@ async def test_modified_document_replaces_its_chunks_and_only_reembeds_it(sample
     assert report.updated == 1
     assert report.skipped == 1
 
-    alpha = await Document.objects.aget(doc_id="RFC-900")
-    beta = await Document.objects.aget(doc_id="RFC-901")
+    alpha = await Document.objects.aget(doc_id="RFC-900")  # ty: ignore[missing-attribute]
+    beta = await Document.objects.aget(doc_id="RFC-901")  # ty: ignore[missing-attribute]
     assert beta.content_sha256 == beta_sha_before
     assert alpha.content_sha256 != alpha_sha_before
 
     new_chunks = [
         chunk
-        async for chunk in DocumentChunk.objects.filter(document=alpha).order_by("chunk_index")
+        async for chunk in DocumentChunk.objects.filter(document=alpha).order_by("chunk_index")  # ty: ignore[missing-attribute]
     ]
     new_ids = {chunk.id for chunk in new_chunks}
     assert new_ids.isdisjoint(old_alpha_ids)
@@ -180,8 +180,8 @@ async def test_modified_document_replaces_its_chunks_and_only_reembeds_it(sample
     assert embeddings.texts == report.embedded_texts
     assert all("BETA-UNIQUE-TOKEN" not in text for text in embeddings.texts)
 
-    assert await DocumentChunk.objects.filter(document=beta).acount() == len(beta_ids)
-    assert {chunk.id async for chunk in DocumentChunk.objects.filter(document=beta)} == beta_ids
+    assert await DocumentChunk.objects.filter(document=beta).acount() == len(beta_ids)  # ty: ignore[missing-attribute]
+    assert {chunk.id async for chunk in DocumentChunk.objects.filter(document=beta)} == beta_ids  # ty: ignore[missing-attribute]
 
 
 @pytest.mark.django_db(transaction=True)
