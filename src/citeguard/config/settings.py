@@ -12,6 +12,7 @@ LLM_PROVIDER = env.llm_provider
 RATE_LIMIT_RESEARCH_PER_MINUTE = env.rate_limit_research_per_minute
 RATE_LIMIT_INGEST_PER_MINUTE = env.rate_limit_ingest_per_minute
 CORPUS_ROOT = Path(env.corpus_root).resolve()
+MAX_RETRIEVAL_ROUNDS = 3
 
 INSTALLED_APPS = [
     "django.contrib.contenttypes",
