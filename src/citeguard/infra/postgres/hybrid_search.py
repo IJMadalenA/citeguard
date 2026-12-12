@@ -85,7 +85,10 @@ class PostgresHybridSearchStore:
         embedding: Sequence[float],
         k_dense: int = 15,
         k_lexical: int = 15,
+        mode: str = "hybrid",
     ) -> list[RetrievedChunk]:
+        if mode not in ("dense", "hybrid"):
+            raise ValueError(f"unknown search mode: {mode}")
         keywords = (" ".join(subquery.lexical_keywords) or subquery.semantic_query)[
             :_KEYWORDS_MAX_CHARS
         ]
@@ -114,6 +117,11 @@ class PostgresHybridSearchStore:
         dense_hits = [
             _to_chunk(row, dense_rank=rank) for rank, row in enumerate(dense_rows, start=1)
         ]
+        if mode == "dense":
+            return [
+                hit.model_copy(update={"lexical_rank": None, "rrf_score": 1.0 / (60 + rank)})
+                for rank, hit in enumerate(dense_hits[:6], start=1)
+            ]
         lexical_hits = [
             _to_chunk(row, lexical_rank=rank) for rank, row in enumerate(lexical_rows, start=1)
         ]
