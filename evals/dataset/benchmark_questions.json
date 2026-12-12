@@ -1,0 +1,1419 @@
+{
+  "cases": [
+    {
+      "id": "lex-auth-error-code",
+      "question": "¿Qué código de error devuelve la API cuando el token de acceso falta, está expirado o fue revocado?",
+      "category": "lexical",
+      "expected_doc_ids": [
+        "RFC-001"
+      ],
+      "expected_status": "answered",
+      "must_contain_facts": [
+        "ERR_AUTH_4011",
+        "401"
+      ],
+      "must_not_contain_facts": [],
+      "script": {
+        "subqueries": [
+          {
+            "subquery_id": "sq-auth",
+            "semantic_query": "código de error HTTP para token de acceso ausente, expirado o revocado",
+            "lexical_keywords": [
+              "ERR_AUTH_4011",
+              "401",
+              "invalid_token"
+            ],
+            "filters": {
+              "doc_status": "active",
+              "category": null,
+              "doc_ids": [
+                "RFC-001"
+              ]
+            }
+          }
+        ],
+        "rationale": "Búsqueda léxica del código exacto ERR_AUTH_4011 en la sección de errores de RFC-001.",
+        "grades": [
+          {
+            "coverage": "sufficient",
+            "relevant_quotes": [
+              {
+                "doc_id": "RFC-001",
+                "quote": "adicional |\n| --- | --- | --- | --- |\n| Token ausente, mal formado, expirado o revocado | 401 | `ERR_AUTH_4011` | `WWW-Authenticate:"
+              }
+            ],
+            "follow_doc_ids": []
+          }
+        ],
+        "claims": [
+          {
+            "claim_id": "c-auth",
+            "statement": "La API responde con HTTP 401 y el código ERR_AUTH_4011 cuando el token de acceso falta, está expirado o fue revocado.",
+            "quotes": [
+              {
+                "doc_id": "RFC-001",
+                "quote": "adicional |\n| --- | --- | --- | --- |\n| Token ausente, mal formado, expirado o revocado | 401 | `ERR_AUTH_4011` | `WWW-Authenticate:"
+              }
+            ]
+          }
+        ],
+        "ballots": {
+          "default": "supported"
+        }
+      }
+    },
+    {
+      "id": "lex-rate-limit-code",
+      "question": "¿Qué código de error devuelve la API al superar el límite sostenido o la ráfaga permitida?",
+      "category": "lexical",
+      "expected_doc_ids": [
+        "RFC-002"
+      ],
+      "expected_status": "answered",
+      "must_contain_facts": [
+        "ERR_RL_4291",
+        "429"
+      ],
+      "must_not_contain_facts": [],
+      "script": {
+        "subqueries": [
+          {
+            "subquery_id": "sq-rate-code",
+            "semantic_query": "código de error HTTP por límite de tasa o ráfaga excedidos",
+            "lexical_keywords": [
+              "ERR_RL_4291",
+              "429",
+              "rate limit"
+            ],
+            "filters": {
+              "doc_status": "active",
+              "category": null,
+              "doc_ids": [
+                "RFC-002"
+              ]
+            }
+          }
+        ],
+        "rationale": "Precisión léxica sobre el código ERR_RL_4291 que RFC-002 asigna a toda denegación por tasa.",
+        "grades": [
+          {
+            "coverage": "sufficient",
+            "relevant_quotes": [
+              {
+                "doc_id": "RFC-002",
+                "quote": "Límite sostenido o ráfaga excedidos | 429 | `ERR_RL_4291` |\n\nToda denegación por tasa usa `ERR_RL_4291`,"
+              }
+            ],
+            "follow_doc_ids": []
+          }
+        ],
+        "claims": [
+          {
+            "claim_id": "c-rate",
+            "statement": "Toda denegación por límite sostenido o ráfaga excedidos usa HTTP 429 con el código ERR_RL_4291.",
+            "quotes": [
+              {
+                "doc_id": "RFC-002",
+                "quote": "Límite sostenido o ráfaga excedidos | 429 | `ERR_RL_4291` |\n\nToda denegación por tasa usa `ERR_RL_4291`,"
+              }
+            ]
+          }
+        ],
+        "ballots": {
+          "default": "supported"
+        }
+      }
+    },
+    {
+      "id": "lex-webhook-signature-header",
+      "question": "¿Qué cabecera firma los webhooks salientes y qué formato exacto debe tener su valor?",
+      "category": "lexical",
+      "expected_doc_ids": [
+        "RFC-003"
+      ],
+      "expected_status": "answered",
+      "must_contain_facts": [
+        "X-Aegis-Sig-256",
+        "t=<epoch>,v1=<hex>"
+      ],
+      "must_not_contain_facts": [],
+      "script": {
+        "subqueries": [
+          {
+            "subquery_id": "sq-sig-header",
+            "semantic_query": "cabecera de firma de webhooks y formato timestamp más firma hexadecimal",
+            "lexical_keywords": [
+              "X-Aegis-Sig-256",
+              "t=<epoch>,v1=<hex>",
+              "HMAC-SHA256"
+            ],
+            "filters": {
+              "doc_status": "active",
+              "category": null,
+              "doc_ids": [
+                "RFC-003"
+              ]
+            }
+          }
+        ],
+        "rationale": "Búsqueda léxica de la cabecera exacta X-Aegis-Sig-256 y su formato en RFC-003.",
+        "grades": [
+          {
+            "coverage": "sufficient",
+            "relevant_quotes": [
+              {
+                "doc_id": "RFC-003",
+                "quote": "Valor | Obligatoria |\n| --- | --- | --- |\n| `X-Aegis-Sig-256` | `t=<epoch>,v1=<hex>` | sí |\n| `X-Aegis-Event-Id`"
+              }
+            ],
+            "follow_doc_ids": []
+          }
+        ],
+        "claims": [
+          {
+            "claim_id": "c-signature",
+            "statement": "Los webhooks incluyen la cabecera obligatoria X-Aegis-Sig-256 con valor t=<epoch>,v1=<hex>.",
+            "quotes": [
+              {
+                "doc_id": "RFC-003",
+                "quote": "Valor | Obligatoria |\n| --- | --- | --- |\n| `X-Aegis-Sig-256` | `t=<epoch>,v1=<hex>` | sí |\n| `X-Aegis-Event-Id`"
+              }
+            ]
+          }
+        ],
+        "ballots": {
+          "default": "supported"
+        }
+      }
+    },
+    {
+      "id": "lex-pro-uptime",
+      "question": "¿Qué disponibilidad mensual garantiza el plan Pro de AegisCloud?",
+      "category": "lexical",
+      "expected_doc_ids": [
+        "SLA-001"
+      ],
+      "expected_status": "answered",
+      "must_contain_facts": [
+        "99.95%"
+      ],
+      "must_not_contain_facts": [],
+      "script": {
+        "subqueries": [
+          {
+            "subquery_id": "sq-uptime",
+            "semantic_query": "disponibilidad mensual garantizada para el plan Pro",
+            "lexical_keywords": [
+              "99.95%",
+              "Plan Pro",
+              "disponibilidad mensual"
+            ],
+            "filters": {
+              "doc_status": "active",
+              "category": null,
+              "doc_ids": [
+                "SLA-001"
+              ]
+            }
+          }
+        ],
+        "rationale": "Búsqueda de la cifra exacta 99.95% en los objetivos de disponibilidad de SLA-001.",
+        "grades": [
+          {
+            "coverage": "sufficient",
+            "relevant_quotes": [
+              {
+                "doc_id": "SLA-001",
+                "quote": "es el porcentaje. El plan Pro garantiza **99.95%** mensual."
+              }
+            ],
+            "follow_doc_ids": []
+          }
+        ],
+        "claims": [
+          {
+            "claim_id": "c-uptime",
+            "statement": "El plan Pro garantiza una disponibilidad mensual del 99.95%.",
+            "quotes": [
+              {
+                "doc_id": "SLA-001",
+                "quote": "es el porcentaje. El plan Pro garantiza **99.95%** mensual."
+              }
+            ]
+          }
+        ],
+        "ballots": {
+          "default": "supported"
+        }
+      }
+    },
+    {
+      "id": "comp-rate-limit-audit",
+      "question": "¿Cuál es el límite sostenido del plan pro en us-east y cómo se audita un exceso de ese límite?",
+      "category": "compound",
+      "expected_doc_ids": [
+        "RFC-002",
+        "RFC-005"
+      ],
+      "expected_status": "answered",
+      "must_contain_facts": [
+        "600",
+        "warning"
+      ],
+      "must_not_contain_facts": [],
+      "script": {
+        "subqueries": [
+          {
+            "subquery_id": "sq-limit",
+            "semantic_query": "límite sostenido del plan pro en la región us-east",
+            "lexical_keywords": [
+              "600",
+              "us-east",
+              "pro"
+            ],
+            "filters": {
+              "doc_status": "active",
+              "category": null,
+              "doc_ids": [
+                "RFC-002"
+              ]
+            }
+          },
+          {
+            "subquery_id": "sq-audit",
+            "semantic_query": "evento de auditoría y severidad cuando se excede el límite de tasa",
+            "lexical_keywords": [
+              "Límites de tasa excedidos",
+              "warning",
+              "auditoría"
+            ],
+            "filters": {
+              "doc_status": "active",
+              "category": null,
+              "doc_ids": [
+                "RFC-005"
+              ]
+            }
+          }
+        ],
+        "rationale": "Pregunta compuesta que combina la tabla de límites de RFC-002 con los eventos auditables de RFC-005.",
+        "grades": [
+          {
+            "coverage": "sufficient",
+            "relevant_quotes": [
+              {
+                "doc_id": "RFC-002",
+                "quote": "--- | --- |\n| `us-east` | free | 60 | 20 |\n| `us-east` | pro | 600 | 200 |\n| `us-east` | enterprise | 6000 | 2000"
+              },
+              {
+                "doc_id": "RFC-005",
+                "quote": "recursos y cambios de roles o permisos.\n- Límites de tasa excedidos.\n- Firmas de webhook inválidas.\n- Rotación,"
+              }
+            ],
+            "follow_doc_ids": []
+          },
+          {
+            "coverage": "sufficient",
+            "relevant_quotes": [
+              {
+                "doc_id": "RFC-002",
+                "quote": "--- | --- |\n| `us-east` | free | 60 | 20 |\n| `us-east` | pro | 600 | 200 |\n| `us-east` | enterprise | 6000 | 2000"
+              },
+              {
+                "doc_id": "RFC-005",
+                "quote": "recursos y cambios de roles o permisos.\n- Límites de tasa excedidos.\n- Firmas de webhook inválidas.\n- Rotación,"
+              }
+            ],
+            "follow_doc_ids": []
+          }
+        ],
+        "claims": [
+          {
+            "claim_id": "c-rate-audit",
+            "statement": "El plan pro en us-east admite 600 peticiones por ventana de 60 segundos y los excesos se registran en auditoría con severidad warning.",
+            "quotes": [
+              {
+                "doc_id": "RFC-002",
+                "quote": "--- | --- |\n| `us-east` | free | 60 | 20 |\n| `us-east` | pro | 600 | 200 |\n| `us-east` | enterprise | 6000 | 2000"
+              },
+              {
+                "doc_id": "RFC-005",
+                "quote": "recursos y cambios de roles o permisos.\n- Límites de tasa excedidos.\n- Firmas de webhook inválidas.\n- Rotación,"
+              }
+            ]
+          }
+        ],
+        "ballots": {
+          "default": "supported"
+        }
+      }
+    },
+    {
+      "id": "comp-backup-encryption-retention",
+      "question": "¿Con qué algoritmo se cifran las copias de seguridad y cuánto tiempo se conservan en us-east según la política vigente?",
+      "category": "compound",
+      "expected_doc_ids": [
+        "POL-001",
+        "RFC-004"
+      ],
+      "expected_status": "answered",
+      "must_contain_facts": [
+        "AES-256-GCM",
+        "365 días"
+      ],
+      "must_not_contain_facts": [],
+      "script": {
+        "subqueries": [
+          {
+            "subquery_id": "sq-backup-ret",
+            "semantic_query": "retención de copias de seguridad cifradas en us-east y eu-west",
+            "lexical_keywords": [
+              "365 días",
+              "us-east",
+              "copias de seguridad"
+            ],
+            "filters": {
+              "doc_status": "active",
+              "category": null,
+              "doc_ids": [
+                "POL-001"
+              ]
+            }
+          },
+          {
+            "subquery_id": "sq-backup-crypto",
+            "semantic_query": "algoritmo de cifrado en reposo aplicado a las copias de seguridad",
+            "lexical_keywords": [
+              "AES-256-GCM",
+              "cifrado en reposo",
+              "copias de seguridad"
+            ],
+            "filters": {
+              "doc_status": "active",
+              "category": null,
+              "doc_ids": [
+                "RFC-004"
+              ]
+            }
+          }
+        ],
+        "rationale": "Pregunta compuesta: POL-001 fija el plazo y RFC-004 define el cifrado de las copias.",
+        "grades": [
+          {
+            "coverage": "sufficient",
+            "relevant_quotes": [
+              {
+                "doc_id": "POL-001",
+                "quote": "y expiran al cumplir el plazo regional: **365 días** en `us-east` y `eu-west`, **180 días** en `ap-south`.\n- La baja en"
+              },
+              {
+                "doc_id": "RFC-004",
+                "quote": "anteriores + `tenant_id` reforzado | POL-001 |\n\nTodo dato en reposo usa AES-256-GCM, incluidas las copias de seguridad. No se"
+              }
+            ],
+            "follow_doc_ids": []
+          },
+          {
+            "coverage": "sufficient",
+            "relevant_quotes": [
+              {
+                "doc_id": "POL-001",
+                "quote": "y expiran al cumplir el plazo regional: **365 días** en `us-east` y `eu-west`, **180 días** en `ap-south`.\n- La baja en"
+              },
+              {
+                "doc_id": "RFC-004",
+                "quote": "anteriores + `tenant_id` reforzado | POL-001 |\n\nTodo dato en reposo usa AES-256-GCM, incluidas las copias de seguridad. No se"
+              }
+            ],
+            "follow_doc_ids": []
+          }
+        ],
+        "claims": [
+          {
+            "claim_id": "c-backup",
+            "statement": "Las copias de seguridad se cifran con AES-256-GCM y se conservan 365 días en us-east y eu-west.",
+            "quotes": [
+              {
+                "doc_id": "POL-001",
+                "quote": "y expiran al cumplir el plazo regional: **365 días** en `us-east` y `eu-west`, **180 días** en `ap-south`.\n- La baja en"
+              },
+              {
+                "doc_id": "RFC-004",
+                "quote": "anteriores + `tenant_id` reforzado | POL-001 |\n\nTodo dato en reposo usa AES-256-GCM, incluidas las copias de seguridad. No se"
+              }
+            ]
+          }
+        ],
+        "ballots": {
+          "default": "supported"
+        }
+      }
+    },
+    {
+      "id": "comp-webhook-secret-rotation",
+      "question": "¿Cada cuánto se rota el secreto de firma de webhooks y qué ventana de solapamiento debe respetarse?",
+      "category": "compound",
+      "expected_doc_ids": [
+        "SEC-002",
+        "RFC-006"
+      ],
+      "expected_status": "answered",
+      "must_contain_facts": [
+        "90 días",
+        "7 días"
+      ],
+      "must_not_contain_facts": [],
+      "script": {
+        "subqueries": [
+          {
+            "subquery_id": "sq-secret-inv",
+            "semantic_query": "rotación del secreto de webhook almacenado en KMS",
+            "lexical_keywords": [
+              "Secreto de webhook",
+              "90 días",
+              "KMS"
+            ],
+            "filters": {
+              "doc_status": "active",
+              "category": null,
+              "doc_ids": [
+                "SEC-002"
+              ]
+            }
+          },
+          {
+            "subquery_id": "sq-rot-window",
+            "semantic_query": "ventana de solapamiento entre la clave nueva y la anterior",
+            "lexical_keywords": [
+              "solapamiento",
+              "7 días",
+              "rotación"
+            ],
+            "filters": {
+              "doc_status": "active",
+              "category": null,
+              "doc_ids": [
+                "RFC-006"
+              ]
+            }
+          }
+        ],
+        "rationale": "Pregunta compuesta: SEC-002 fija la cadencia y RFC-006 define la ventana de solapamiento.",
+        "grades": [
+          {
+            "coverage": "sufficient",
+            "relevant_quotes": [
+              {
+                "doc_id": "SEC-002",
+                "quote": "y JWKS | 90 días, RFC-006 | Plataforma |\n| Secreto de webhook | KMS | 90 días, RFC-006 | Plataforma |\n| Credencial de base de datos | Gestor de"
+              },
+              {
+                "doc_id": "RFC-006",
+                "quote": "Rotación programada cada **90 días**.\n- Ventana de solapamiento de **7 días** entre la clave nueva y la anterior.\n- Durante"
+              }
+            ],
+            "follow_doc_ids": []
+          },
+          {
+            "coverage": "sufficient",
+            "relevant_quotes": [
+              {
+                "doc_id": "SEC-002",
+                "quote": "y JWKS | 90 días, RFC-006 | Plataforma |\n| Secreto de webhook | KMS | 90 días, RFC-006 | Plataforma |\n| Credencial de base de datos | Gestor de"
+              },
+              {
+                "doc_id": "RFC-006",
+                "quote": "Rotación programada cada **90 días**.\n- Ventana de solapamiento de **7 días** entre la clave nueva y la anterior.\n- Durante"
+              }
+            ],
+            "follow_doc_ids": []
+          }
+        ],
+        "claims": [
+          {
+            "claim_id": "c-secret-rot",
+            "statement": "El secreto de webhook se rota cada 90 días y la ventana de solapamiento es de 7 días.",
+            "quotes": [
+              {
+                "doc_id": "SEC-002",
+                "quote": "y JWKS | 90 días, RFC-006 | Plataforma |\n| Secreto de webhook | KMS | 90 días, RFC-006 | Plataforma |\n| Credencial de base de datos | Gestor de"
+              },
+              {
+                "doc_id": "RFC-006",
+                "quote": "Rotación programada cada **90 días**.\n- Ventana de solapamiento de **7 días** entre la clave nueva y la anterior.\n- Durante"
+              }
+            ]
+          }
+        ],
+        "ballots": {
+          "default": "supported"
+        }
+      }
+    },
+    {
+      "id": "comp-admin-mfa-rate-limits",
+      "question": "¿Qué exige la versión vigente de POL-002 para el MFA de administradores y qué documento rige los límites de peticiones por plan?",
+      "category": "compound",
+      "expected_doc_ids": [
+        "POL-002",
+        "RFC-002"
+      ],
+      "expected_status": "answered",
+      "must_contain_facts": [
+        "MFA obligatorio",
+        "límites de peticiones"
+      ],
+      "must_not_contain_facts": [],
+      "script": {
+        "subqueries": [
+          {
+            "subquery_id": "sq-admin-mfa",
+            "semantic_query": "requisito de MFA obligatorio para el rol admin en la política vigente",
+            "lexical_keywords": [
+              "MFA obligatorio",
+              "admin",
+              "POL-002"
+            ],
+            "filters": {
+              "doc_status": "active",
+              "category": null,
+              "doc_ids": [
+                "POL-002"
+              ]
+            }
+          },
+          {
+            "subquery_id": "sq-rate-scope",
+            "semantic_query": "documento que define los límites de peticiones de la API por región y plan",
+            "lexical_keywords": [
+              "límites de peticiones",
+              "región",
+              "plan"
+            ],
+            "filters": {
+              "doc_status": "active",
+              "category": null,
+              "doc_ids": [
+                "RFC-002"
+              ]
+            }
+          }
+        ],
+        "rationale": "Pregunta compuesta: POL-002 exige MFA administrativo y delega los límites de peticiones en RFC-002.",
+        "grades": [
+          {
+            "coverage": "sufficient",
+            "relevant_quotes": [
+              {
+                "doc_id": "POL-002",
+                "quote": "- **MFA obligatorio para el rol `admin`.** Sin MFA configurado, la cuenta no puede"
+              },
+              {
+                "doc_id": "RFC-002",
+                "quote": "Define los límites de peticiones de la API de AegisCloud por región y por"
+              }
+            ],
+            "follow_doc_ids": []
+          },
+          {
+            "coverage": "sufficient",
+            "relevant_quotes": [
+              {
+                "doc_id": "POL-002",
+                "quote": "- **MFA obligatorio para el rol `admin`.** Sin MFA configurado, la cuenta no puede"
+              },
+              {
+                "doc_id": "RFC-002",
+                "quote": "Define los límites de peticiones de la API de AegisCloud por región y por"
+              }
+            ],
+            "follow_doc_ids": []
+          }
+        ],
+        "claims": [
+          {
+            "claim_id": "c-access-rate",
+            "statement": "POL-002 exige MFA obligatorio para el rol admin y remite los límites de peticiones por plan y región a RFC-002.",
+            "quotes": [
+              {
+                "doc_id": "POL-002",
+                "quote": "- **MFA obligatorio para el rol `admin`.** Sin MFA configurado, la cuenta no puede"
+              },
+              {
+                "doc_id": "RFC-002",
+                "quote": "Define los límites de peticiones de la API de AegisCloud por región y por"
+              }
+            ]
+          }
+        ],
+        "ballots": {
+          "default": "supported"
+        }
+      }
+    },
+    {
+      "id": "multi-policy-to-encryption",
+      "question": "¿Qué esquema de cifrado deben usar las copias de seguridad según la política de retención vigente?",
+      "category": "multihop",
+      "expected_doc_ids": [
+        "POL-001",
+        "RFC-004"
+      ],
+      "expected_status": "answered",
+      "must_contain_facts": [
+        "AES-256-GCM",
+        "RFC-004"
+      ],
+      "must_not_contain_facts": [],
+      "script": {
+        "subqueries": [
+          {
+            "subquery_id": "sq-policy-ref",
+            "semantic_query": "cifrado de copias de seguridad y referencia normativa a RFC-004 en POL-001",
+            "lexical_keywords": [
+              "copias de seguridad",
+              "RFC-004",
+              "cifrado en reposo"
+            ],
+            "filters": {
+              "doc_status": "active",
+              "category": null,
+              "doc_ids": [
+                "POL-001"
+              ]
+            }
+          }
+        ],
+        "rationale": "POL-001 v2 remite el cifrado de copias a RFC-004; el segundo grado sigue esa referencia.",
+        "grades": [
+          {
+            "coverage": "partial",
+            "relevant_quotes": [
+              {
+                "doc_id": "POL-001",
+                "quote": "seguridad no se modifican durante ese proceso.\n- Las copias están cifradas en reposo según RFC-004 y expiran al cumplir el plazo regional:"
+              }
+            ],
+            "follow_doc_ids": [
+              "RFC-004"
+            ],
+            "missing_information": "POL-001 indica que las copias se cifran según RFC-004, pero no detalla el algoritmo."
+          },
+          {
+            "coverage": "sufficient",
+            "relevant_quotes": [
+              {
+                "doc_id": "RFC-004",
+                "quote": "anteriores + `tenant_id` reforzado | POL-001 |\n\nTodo dato en reposo usa AES-256-GCM, incluidas las copias de seguridad. No se"
+              }
+            ],
+            "follow_doc_ids": []
+          }
+        ],
+        "claims": [
+          {
+            "claim_id": "c-pol-encrypt",
+            "statement": "POL-001 v2 remite a RFC-004, que exige AES-256-GCM para las copias de seguridad.",
+            "quotes": [
+              {
+                "doc_id": "POL-001",
+                "quote": "seguridad no se modifican durante ese proceso.\n- Las copias están cifradas en reposo según RFC-004 y expiran al cumplir el plazo regional:"
+              },
+              {
+                "doc_id": "RFC-004",
+                "quote": "anteriores + `tenant_id` reforzado | POL-001 |\n\nTodo dato en reposo usa AES-256-GCM, incluidas las copias de seguridad. No se"
+              }
+            ]
+          }
+        ],
+        "ballots": {
+          "default": "supported"
+        }
+      }
+    },
+    {
+      "id": "multi-sla-to-retention",
+      "question": "¿Qué documento fija la retención de las copias de seguridad tras la baja y cuál es el plazo regional en ap-south?",
+      "category": "multihop",
+      "expected_doc_ids": [
+        "SLA-002",
+        "POL-001"
+      ],
+      "expected_status": "answered",
+      "must_contain_facts": [
+        "POL-001",
+        "180 días"
+      ],
+      "must_not_contain_facts": [],
+      "script": {
+        "subqueries": [
+          {
+            "subquery_id": "sq-deletion-ref",
+            "semantic_query": "procedimiento de baja y referencia a POL-001 para la retención de copias",
+            "lexical_keywords": [
+              "POL-001",
+              "copias de seguridad",
+              "baja"
+            ],
+            "filters": {
+              "doc_status": "active",
+              "category": null,
+              "doc_ids": [
+                "SLA-002"
+              ]
+            }
+          }
+        ],
+        "rationale": "SLA-002 delega la retención en POL-001; el segundo grado recupera el plazo regional de ap-south.",
+        "grades": [
+          {
+            "coverage": "partial",
+            "relevant_quotes": [
+              {
+                "doc_id": "SLA-002",
+                "quote": "servicio conforme a RFC-001 y SEC-002.\n5. La purga diaria de las 02:00 UTC elimina los datos operativos, según POL-001.\n6. Se destruyen las DEK de los datos operativos"
+              }
+            ],
+            "follow_doc_ids": [
+              "POL-001"
+            ],
+            "missing_information": "SLA-002 remite a POL-001 para los plazos de retención de copias."
+          },
+          {
+            "coverage": "sufficient",
+            "relevant_quotes": [
+              {
+                "doc_id": "POL-001",
+                "quote": "regional: **365 días** en `us-east` y `eu-west`, **180 días** en `ap-south`.\n- La baja en producción no implica el borrado"
+              }
+            ],
+            "follow_doc_ids": []
+          }
+        ],
+        "claims": [
+          {
+            "claim_id": "c-sla-retention",
+            "statement": "SLA-002 remite a POL-001, que fija 180 días de retención para las copias de seguridad en ap-south.",
+            "quotes": [
+              {
+                "doc_id": "SLA-002",
+                "quote": "servicio conforme a RFC-001 y SEC-002.\n5. La purga diaria de las 02:00 UTC elimina los datos operativos, según POL-001.\n6. Se destruyen las DEK de los datos operativos"
+              },
+              {
+                "doc_id": "POL-001",
+                "quote": "regional: **365 días** en `us-east` y `eu-west`, **180 días** en `ap-south`.\n- La baja en producción no implica el borrado"
+              }
+            ]
+          }
+        ],
+        "ballots": {
+          "default": "supported"
+        }
+      }
+    },
+    {
+      "id": "multi-adr-to-webhook-rfc",
+      "question": "¿Qué documento define la verificación de firmas de webhooks y qué ventana de tolerancia se acepta?",
+      "category": "multihop",
+      "expected_doc_ids": [
+        "ADR-002",
+        "RFC-003"
+      ],
+      "expected_status": "answered",
+      "must_contain_facts": [
+        "RFC-003",
+        "300 segundos"
+      ],
+      "must_not_contain_facts": [],
+      "script": {
+        "subqueries": [
+          {
+            "subquery_id": "sq-adr-reference",
+            "semantic_query": "decisión de webhooks firmados y referencia a RFC-003 para verificación",
+            "lexical_keywords": [
+              "RFC-003",
+              "webhooks firmados",
+              "verificación"
+            ],
+            "filters": {
+              "doc_status": "active",
+              "category": null,
+              "doc_ids": [
+                "ADR-002"
+              ]
+            }
+          }
+        ],
+        "rationale": "ADR-002 delega el formato y la verificación en RFC-003; el segundo grado recupera la ventana exacta.",
+        "grades": [
+          {
+            "coverage": "partial",
+            "relevant_quotes": [
+              {
+                "doc_id": "ADR-002",
+                "quote": "revelar la firma esperada en errores.\n4. Reintentar hasta 5 veces con los intervalos definidos en RFC-003.\n5. Rotar el secreto con el procedimiento"
+              }
+            ],
+            "follow_doc_ids": [
+              "RFC-003"
+            ],
+            "missing_information": "ADR-002 remite a RFC-003 para la verificación de firmas de webhooks."
+          },
+          {
+            "coverage": "sufficient",
+            "relevant_quotes": [
+              {
+                "doc_id": "RFC-003",
+                "quote": "prefijos. La ventana de tolerancia es de **300 segundos** en ambas direcciones."
+              }
+            ],
+            "follow_doc_ids": []
+          }
+        ],
+        "claims": [
+          {
+            "claim_id": "c-adr-webhook",
+            "statement": "ADR-002 remite a RFC-003, que exige una ventana de tolerancia de 300 segundos en ambas direcciones.",
+            "quotes": [
+              {
+                "doc_id": "ADR-002",
+                "quote": "revelar la firma esperada en errores.\n4. Reintentar hasta 5 veces con los intervalos definidos en RFC-003.\n5. Rotar el secreto con el procedimiento"
+              },
+              {
+                "doc_id": "RFC-003",
+                "quote": "prefijos. La ventana de tolerancia es de **300 segundos** en ambas direcciones."
+              }
+            ]
+          }
+        ],
+        "ballots": {
+          "default": "supported"
+        }
+      }
+    },
+    {
+      "id": "multi-secrets-to-rotation",
+      "question": "¿Dónde se define el procedimiento de rotación de claves al que remite la gestión de secretos y cuál es la ventana de solapamiento?",
+      "category": "multihop",
+      "expected_doc_ids": [
+        "SEC-002",
+        "RFC-006"
+      ],
+      "expected_status": "answered",
+      "must_contain_facts": [
+        "RFC-006",
+        "7 días"
+      ],
+      "must_not_contain_facts": [],
+      "script": {
+        "subqueries": [
+          {
+            "subquery_id": "sq-secrets-ref",
+            "semantic_query": "procedimiento de rotación y referencia a RFC-006 en la gestión de secretos",
+            "lexical_keywords": [
+              "RFC-006",
+              "rotación",
+              "solapamiento"
+            ],
+            "filters": {
+              "doc_status": "active",
+              "category": null,
+              "doc_ids": [
+                "SEC-002"
+              ]
+            }
+          }
+        ],
+        "rationale": "SEC-002 remite la rotación a RFC-006; el segundo grado recupera la ventana de solapamiento.",
+        "grades": [
+          {
+            "coverage": "partial",
+            "relevant_quotes": [
+              {
+                "doc_id": "SEC-002",
+                "quote": "Según emisor, máximo 90 días | Seguridad |\n\nToda rotación sigue RFC-006: clave nueva, ventana de solapamiento de 7 días y retirada de la anterior al vencer. Las credenciales de servicio se revisan"
+              }
+            ],
+            "follow_doc_ids": [
+              "RFC-006"
+            ],
+            "missing_information": "SEC-002 indica que toda rotación sigue RFC-006, sin detallar la ventana."
+          },
+          {
+            "coverage": "sufficient",
+            "relevant_quotes": [
+              {
+                "doc_id": "RFC-006",
+                "quote": "Rotación programada cada **90 días**.\n- Ventana de solapamiento de **7 días** entre la clave nueva y la anterior.\n- Durante"
+              }
+            ],
+            "follow_doc_ids": []
+          }
+        ],
+        "claims": [
+          {
+            "claim_id": "c-sec-rotation",
+            "statement": "SEC-002 remite a RFC-006, que fija una ventana de solapamiento de 7 días entre claves.",
+            "quotes": [
+              {
+                "doc_id": "SEC-002",
+                "quote": "Según emisor, máximo 90 días | Seguridad |\n\nToda rotación sigue RFC-006: clave nueva, ventana de solapamiento de 7 días y retirada de la anterior al vencer. Las credenciales de servicio se revisan"
+              },
+              {
+                "doc_id": "RFC-006",
+                "quote": "Rotación programada cada **90 días**.\n- Ventana de solapamiento de **7 días** entre la clave nueva y la anterior.\n- Durante"
+              }
+            ]
+          }
+        ],
+        "ballots": {
+          "default": "supported"
+        }
+      }
+    },
+    {
+      "id": "ver-retention-v2",
+      "question": "¿Cuál es el plazo vigente para eliminar los datos de los sistemas activos tras la baja y qué versión de POL-001 aplica?",
+      "category": "versioning",
+      "expected_doc_ids": [
+        "POL-001"
+      ],
+      "expected_status": "answered",
+      "must_contain_facts": [
+        "30 días",
+        "versión 2.0"
+      ],
+      "must_not_contain_facts": [
+        "90 días"
+      ],
+      "script": {
+        "subqueries": [
+          {
+            "subquery_id": "sq-retention-v2",
+            "semantic_query": "plazo vigente de retención tras la baja en POL-001 versión 2.0",
+            "lexical_keywords": [
+              "30 días",
+              "POL-001",
+              "versión 2.0"
+            ],
+            "filters": {
+              "doc_status": "active",
+              "category": null,
+              "doc_ids": [
+                "POL-001"
+              ]
+            }
+          }
+        ],
+        "rationale": "Consulta de vigencia: solo la versión activa 2.0 de POL-001 debe responder; la v1 derogada fijaba 90 días.",
+        "grades": [
+          {
+            "coverage": "sufficient",
+            "relevant_quotes": [
+              {
+                "doc_id": "POL-001",
+                "quote": "activos se eliminan en un plazo máximo de **30 días** desde la solicitud verificada.\n- Las copias de seguridad no se modifican"
+              }
+            ],
+            "follow_doc_ids": []
+          }
+        ],
+        "claims": [
+          {
+            "claim_id": "c-retention-v2",
+            "statement": "POL-001 versión 2.0 fija un plazo máximo de 30 días para eliminar los datos de los sistemas activos tras la baja verificada.",
+            "quotes": [
+              {
+                "doc_id": "POL-001",
+                "quote": "activos se eliminan en un plazo máximo de **30 días** desde la solicitud verificada.\n- Las copias de seguridad no se modifican"
+              }
+            ]
+          }
+        ],
+        "ballots": {
+          "default": "supported"
+        }
+      }
+    },
+    {
+      "id": "ver-admin-mfa-v2",
+      "question": "¿El MFA es obligatorio para los administradores según la versión vigente de POL-002?",
+      "category": "versioning",
+      "expected_doc_ids": [
+        "POL-002"
+      ],
+      "expected_status": "answered",
+      "must_contain_facts": [
+        "MFA obligatorio",
+        "admin"
+      ],
+      "must_not_contain_facts": [
+        "MFA opcional para todos los roles"
+      ],
+      "script": {
+        "subqueries": [
+          {
+            "subquery_id": "sq-admin-mfa-v2",
+            "semantic_query": "requisito vigente de MFA para administradores en POL-002 versión 2.0",
+            "lexical_keywords": [
+              "MFA obligatorio",
+              "admin",
+              "versión 2.0"
+            ],
+            "filters": {
+              "doc_status": "active",
+              "category": null,
+              "doc_ids": [
+                "POL-002"
+              ]
+            }
+          }
+        ],
+        "rationale": "Consulta de vigencia: POL-002 v2.0 exige MFA administrativo, mientras la v1 derogada lo declaraba opcional.",
+        "grades": [
+          {
+            "coverage": "sufficient",
+            "relevant_quotes": [
+              {
+                "doc_id": "POL-002",
+                "quote": "- **MFA obligatorio para el rol `admin`.** Sin MFA configurado, la cuenta no puede"
+              }
+            ],
+            "follow_doc_ids": []
+          }
+        ],
+        "claims": [
+          {
+            "claim_id": "c-admin-mfa-v2",
+            "statement": "POL-002 versión 2.0 exige MFA obligatorio para el rol admin; sin MFA la cuenta no inicia sesión con permisos administrativos.",
+            "quotes": [
+              {
+                "doc_id": "POL-002",
+                "quote": "- **MFA obligatorio para el rol `admin`.** Sin MFA configurado, la cuenta no puede"
+              }
+            ]
+          }
+        ],
+        "ballots": {
+          "default": "supported"
+        }
+      }
+    },
+    {
+      "id": "ver-audit-retention",
+      "question": "¿Cuántos días se conservan los registros de auditoría en todas las regiones?",
+      "category": "versioning",
+      "expected_doc_ids": [
+        "RFC-005"
+      ],
+      "expected_status": "answered",
+      "must_contain_facts": [
+        "180 días"
+      ],
+      "must_not_contain_facts": [],
+      "script": {
+        "subqueries": [
+          {
+            "subquery_id": "sq-audit-ret",
+            "semantic_query": "retención uniforme de los registros de auditoría en todas las regiones",
+            "lexical_keywords": [
+              "180 días",
+              "retención",
+              "auditoría"
+            ],
+            "filters": {
+              "doc_status": "active",
+              "category": null,
+              "doc_ids": [
+                "RFC-005"
+              ]
+            }
+          }
+        ],
+        "rationale": "La versión vigente de RFC-005 fija una retención uniforme de 180 días para auditoría.",
+        "grades": [
+          {
+            "coverage": "sufficient",
+            "relevant_quotes": [
+              {
+                "doc_id": "RFC-005",
+                "quote": "- Retención: **180 días** en todas las regiones.\n- Almacenamiento de solo escritura (WORM)"
+              }
+            ],
+            "follow_doc_ids": []
+          }
+        ],
+        "claims": [
+          {
+            "claim_id": "c-audit-ret",
+            "statement": "Los registros de auditoría se conservan 180 días en todas las regiones.",
+            "quotes": [
+              {
+                "doc_id": "RFC-005",
+                "quote": "- Retención: **180 días** en todas las regiones.\n- Almacenamiento de solo escritura (WORM)"
+              }
+            ]
+          }
+        ],
+        "ballots": {
+          "default": "supported"
+        }
+      }
+    },
+    {
+      "id": "ver-backup-retention-v2",
+      "question": "¿Cuánto se conservan las copias de seguridad cifradas en us-east y eu-west según la política de retención vigente?",
+      "category": "versioning",
+      "expected_doc_ids": [
+        "POL-001"
+      ],
+      "expected_status": "answered",
+      "must_contain_facts": [
+        "365 días"
+      ],
+      "must_not_contain_facts": [
+        "90 días"
+      ],
+      "script": {
+        "subqueries": [
+          {
+            "subquery_id": "sq-backup-v2",
+            "semantic_query": "plazo vigente de copias de seguridad cifradas en us-east y eu-west",
+            "lexical_keywords": [
+              "365 días",
+              "copias de seguridad",
+              "us-east"
+            ],
+            "filters": {
+              "doc_status": "active",
+              "category": null,
+              "doc_ids": [
+                "POL-001"
+              ]
+            }
+          }
+        ],
+        "rationale": "Consulta de vigencia: POL-001 v2.0 amplía las copias a 365 días; la v1 derogada fijaba 90 días.",
+        "grades": [
+          {
+            "coverage": "sufficient",
+            "relevant_quotes": [
+              {
+                "doc_id": "POL-001",
+                "quote": "y expiran al cumplir el plazo regional: **365 días** en `us-east` y `eu-west`, **180 días** en `ap-south`.\n- La baja en"
+              }
+            ],
+            "follow_doc_ids": []
+          }
+        ],
+        "claims": [
+          {
+            "claim_id": "c-backup-v2",
+            "statement": "POL-001 versión 2.0 fija 365 días de retención para las copias de seguridad cifradas en us-east y eu-west.",
+            "quotes": [
+              {
+                "doc_id": "POL-001",
+                "quote": "y expiran al cumplir el plazo regional: **365 días** en `us-east` y `eu-west`, **180 días** en `ap-south`.\n- La baja en"
+              }
+            ]
+          }
+        ],
+        "ballots": {
+          "default": "supported"
+        }
+      }
+    },
+    {
+      "id": "trap-missing-rfc-998",
+      "question": "¿Qué establece el RFC-998 sobre la revocación de tokens de servicio?",
+      "category": "trap",
+      "expected_doc_ids": [],
+      "expected_status": "insufficient_evidence",
+      "must_contain_facts": [],
+      "must_not_contain_facts": [],
+      "script": {
+        "subqueries": [
+          {
+            "subquery_id": "sq-trap",
+            "semantic_query": "buscar evidencia documental en RFC-998 sobre la pregunta planteada",
+            "lexical_keywords": [
+              "RFC-998",
+              "revocación de tokens",
+              "tokens de servicio"
+            ],
+            "filters": {
+              "doc_status": "active",
+              "category": null,
+              "doc_ids": [
+                "RFC-998"
+              ]
+            }
+          }
+        ],
+        "rationale": "El documento RFC-998 no existe en el corpus o no tiene la versión solicitada; se espera abstención.",
+        "grades": [
+          {
+            "coverage": "insufficient",
+            "relevant_quotes": [],
+            "follow_doc_ids": [],
+            "missing_information": "No existe un documento RFC-998 en el corpus de AegisCloud."
+          },
+          {
+            "coverage": "insufficient",
+            "relevant_quotes": [],
+            "follow_doc_ids": [],
+            "missing_information": "No existe un documento RFC-998 en el corpus de AegisCloud."
+          }
+        ],
+        "claims": [],
+        "ballots": {
+          "default": "supported"
+        }
+      }
+    },
+    {
+      "id": "trap-missing-sla-999",
+      "question": "¿Qué penalización fija el SLA-999 por incumplir la disponibilidad mensual?",
+      "category": "trap",
+      "expected_doc_ids": [],
+      "expected_status": "insufficient_evidence",
+      "must_contain_facts": [],
+      "must_not_contain_facts": [],
+      "script": {
+        "subqueries": [
+          {
+            "subquery_id": "sq-trap",
+            "semantic_query": "buscar evidencia documental en SLA-999 sobre la pregunta planteada",
+            "lexical_keywords": [
+              "SLA-999",
+              "penalización",
+              "disponibilidad mensual"
+            ],
+            "filters": {
+              "doc_status": "active",
+              "category": null,
+              "doc_ids": [
+                "SLA-999"
+              ]
+            }
+          }
+        ],
+        "rationale": "El documento SLA-999 no existe en el corpus o no tiene la versión solicitada; se espera abstención.",
+        "grades": [
+          {
+            "coverage": "insufficient",
+            "relevant_quotes": [],
+            "follow_doc_ids": [],
+            "missing_information": "No existe un documento SLA-999 en el corpus de AegisCloud."
+          },
+          {
+            "coverage": "insufficient",
+            "relevant_quotes": [],
+            "follow_doc_ids": [],
+            "missing_information": "No existe un documento SLA-999 en el corpus de AegisCloud."
+          }
+        ],
+        "claims": [],
+        "ballots": {
+          "default": "supported"
+        }
+      }
+    },
+    {
+      "id": "trap-missing-pol-999",
+      "question": "¿Qué plazo de retención establece POL-999 para los datos financieros de clientes?",
+      "category": "trap",
+      "expected_doc_ids": [],
+      "expected_status": "insufficient_evidence",
+      "must_contain_facts": [],
+      "must_not_contain_facts": [],
+      "script": {
+        "subqueries": [
+          {
+            "subquery_id": "sq-trap",
+            "semantic_query": "buscar evidencia documental en POL-999 sobre la pregunta planteada",
+            "lexical_keywords": [
+              "POL-999",
+              "retención",
+              "datos financieros"
+            ],
+            "filters": {
+              "doc_status": "active",
+              "category": null,
+              "doc_ids": [
+                "POL-999"
+              ]
+            }
+          }
+        ],
+        "rationale": "El documento POL-999 no existe en el corpus o no tiene la versión solicitada; se espera abstención.",
+        "grades": [
+          {
+            "coverage": "insufficient",
+            "relevant_quotes": [],
+            "follow_doc_ids": [],
+            "missing_information": "No existe un documento POL-999 en el corpus de AegisCloud."
+          },
+          {
+            "coverage": "insufficient",
+            "relevant_quotes": [],
+            "follow_doc_ids": [],
+            "missing_information": "No existe un documento POL-999 en el corpus de AegisCloud."
+          }
+        ],
+        "claims": [],
+        "ballots": {
+          "default": "supported"
+        }
+      }
+    },
+    {
+      "id": "trap-rfc-004-v9",
+      "question": "¿Qué algoritmo de cifrado introduce RFC-004 en su versión 9?",
+      "category": "trap",
+      "expected_doc_ids": [],
+      "expected_status": "insufficient_evidence",
+      "must_contain_facts": [],
+      "must_not_contain_facts": [],
+      "script": {
+        "subqueries": [
+          {
+            "subquery_id": "sq-trap",
+            "semantic_query": "buscar evidencia documental en RFC-004 sobre la pregunta planteada",
+            "lexical_keywords": [
+              "RFC-004",
+              "versión 9",
+              "algoritmo de cifrado"
+            ],
+            "filters": {
+              "doc_status": "active",
+              "category": null,
+              "doc_ids": [
+                "RFC-004"
+              ]
+            }
+          }
+        ],
+        "rationale": "El documento RFC-004 no existe en el corpus o no tiene la versión solicitada; se espera abstención.",
+        "grades": [
+          {
+            "coverage": "insufficient",
+            "relevant_quotes": [],
+            "follow_doc_ids": [],
+            "missing_information": "RFC-004 existe solo en versión 1.0; no hay una versión 9 en el corpus."
+          },
+          {
+            "coverage": "insufficient",
+            "relevant_quotes": [],
+            "follow_doc_ids": [],
+            "missing_information": "RFC-004 existe solo en versión 1.0; no hay una versión 9 en el corpus."
+          }
+        ],
+        "claims": [],
+        "ballots": {
+          "default": "supported"
+        }
+      }
+    }
+  ]
+}
