@@ -99,11 +99,13 @@ reales. `--show-audit` imprime trazas y estados de claims en `ask`.
 
 ## Evaluación
 
-El dataset versionado tiene 20 casos (lexical, compound, multihop, ambiguous y
-off-topic). El runner genera `evals/reports/report.json` y `report.md`.
+El dataset versionado tiene 20 casos (lexical, compound, multihop, versioning y
+trap). El runner genera `evals/reports/report.json` y `report.md`.
 
 Resultados **fake reproducibles** (proveedor determinista, sin llamadas a
 OpenAI; las latencias varían ligeramente con la máquina):
+
+Las métricas de recuperación/citas son deterministas con el proveedor fake; las latencias dependen de la máquina.
 
 | Métrica | Valor |
 | --- | --- |
@@ -113,8 +115,8 @@ OpenAI; las latencias varían ligeramente con la máquina):
 | CitationIntegrity | 100% |
 | Abstention | 100% |
 | VotingRejection | 0% |
-| p50 | 10 ms |
-| p95 | 15.6 ms |
+| p50 | ~9–12 ms (varía) |
+| p95 | ~15–21 ms (varía) |
 | Rondas medias | 1.4 |
 | Tokens medios | 15097.85 |
 | Coste medio | 0.0 USD |
