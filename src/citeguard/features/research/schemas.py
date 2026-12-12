@@ -26,6 +26,35 @@ class ResearchSummary(Schema):
     total_latency_ms: int
 
 
+class RunListItem(Schema):
+    run_id: str
+    question: str
+    status: str
+    verified_count: int
+    rejected_count: int
+    total_tokens: int
+    estimated_cost_usd: float
+    total_latency_ms: int
+    created_at: datetime
+
+
+class ResearchList(Schema):
+    items: list[RunListItem]
+    total: int
+    limit: int
+    offset: int
+
+
+class EvidenceOut(Schema):
+    chunk_id: str
+    doc_id: str
+    title: str
+    version: str
+    status: str
+    section_path: str
+    content: str
+
+
 class TraceOut(Schema):
     id: str
     subquery_id: str
@@ -55,3 +84,4 @@ class ResearchDetail(ResearchSummary):
     created_at: datetime
     traces: list[TraceOut]
     claims: list[ClaimOut]
+    evidence: list[EvidenceOut]

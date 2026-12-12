@@ -14,7 +14,13 @@ from ninja.errors import HttpError
 from citeguard.config.container import get_container
 from citeguard.config.security import check_rate_limit, require_api_key
 from citeguard.features.ingestion.models import Document
-from citeguard.features.ingestion.schemas import DocumentOut, IngestRequest, IngestResponse
+from citeguard.features.ingestion.schemas import (
+    ChunkOut,
+    DocumentDetailOut,
+    DocumentOut,
+    IngestRequest,
+    IngestResponse,
+)
 from citeguard.features.ingestion.service import (
     DocumentTooLargeError,
     FrontmatterTooLargeError,
@@ -62,6 +68,38 @@ def _list_documents(
     )
 
 
+def _document_versions(doc_id: str) -> list[dict[str, Any]]:
+    documents = Document._default_manager.filter(doc_id=doc_id).prefetch_related("chunks")
+    versions: list[dict[str, Any]] = []
+    for document in documents.order_by("version"):
+        chunks = [
+            ChunkOut(
+                chunk_id=str(chunk.id),
+                chunk_index=chunk.chunk_index,
+                section_path=chunk.section_path,
+                content=chunk.content,
+                char_count=chunk.char_count,
+            ).model_dump()
+            for chunk in document.chunks.all()
+        ]
+        versions.append(
+            DocumentDetailOut(
+                doc_id=document.doc_id,
+                title=document.title,
+                version=document.version,
+                status=document.status,
+                category=document.category,
+                effective_date=document.effective_date,
+                tags=document.tags,
+                source_path=document.source_path,
+                updated_at=document.updated_at,
+                chunk_count=len(chunks),
+                chunks=chunks,
+            ).model_dump()
+        )
+    return versions
+
+
 @router.post("/ingest", response=IngestResponse)
 async def ingest_document(
     request: HttpRequest, payload: IngestRequest
@@ -100,3 +138,12 @@ async def list_documents(
 ) -> list[dict[str, Any]]:
     require_api_key(request)
     return await sync_to_async(_list_documents)(status, category, limit, offset)
+
+
+@router.get("/{doc_id}", response=list[DocumentDetailOut])
+async def get_document(request: HttpRequest, doc_id: str) -> list[dict[str, Any]]:
+    require_api_key(request)
+    versions = await sync_to_async(_document_versions)(doc_id)
+    if not versions:
+        raise HttpError(404, "document not found")
+    return versions

@@ -4,6 +4,9 @@ from urllib.parse import parse_qsl, unquote, urlparse
 
 from citeguard.config.env import settings as env
 
+BASE_DIR = Path(__file__).resolve().parents[3]
+EVAL_REPORT_PATH = BASE_DIR / "evals" / "reports" / "report.json"
+
 SECRET_KEY = env.django_secret_key or secrets.token_urlsafe(50)
 DEBUG = env.debug
 ALLOWED_HOSTS = [host.strip() for host in env.allowed_hosts.split(",") if host.strip()]

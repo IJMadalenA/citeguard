@@ -119,16 +119,23 @@ def _auto_draft_synthesis(messages: Sequence[LLMMessage]) -> DraftSynthesis:
     match = _CHUNK_BLOCK.search(_last_user_content(messages))
     if match is None:
         return DraftSynthesis()
-    quote = match.group(2)[:80]
+    quote = " ".join(match.group(2).split())
     if len(quote) < 15:
         return DraftSynthesis()
+    first_sentence = re.split(r"(?<=[.!?])\s+", quote, maxsplit=1)[0]
+    statement = first_sentence[:400].lstrip("- ").replace("**", "").strip()
+    if len(statement) < 10:
+        statement = quote[:400]
+    citation_quote = quote[:220]
+    if len(quote) > len(citation_quote) and " " in citation_quote:
+        citation_quote = citation_quote.rsplit(" ", 1)[0]
     return DraftSynthesis(
         claims=[
             AttributedClaim(
                 claim_id="c1",
-                statement=f"La evidencia de {match.group(1)} respalda la respuesta.",
+                statement=statement,
                 citations=[
-                    CitationRef(chunk_id=UUID(match.group(1)), verbatim_quote=quote),
+                    CitationRef(chunk_id=UUID(match.group(1)), verbatim_quote=citation_quote),
                 ],
             )
         ]

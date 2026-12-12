@@ -10,6 +10,7 @@ from citeguard.core.contracts import (
     CoverageLevel,
     ResearchStatus,
 )
+from citeguard.features.ingestion.models import DocumentChunk
 from citeguard.features.research.models import ClaimAudit, ResearchRun, SubQueryTrace
 
 
@@ -97,3 +98,30 @@ class DjangoResearchRepository:
             async for claim in ClaimAudit._default_manager.filter(run_id=run_id).order_by("id")
         ]
         return RunAuditView(run=run, traces=traces, claims=claims)
+
+    async def list_runs(
+        self,
+        *,
+        status: str | None = None,
+        query: str | None = None,
+        limit: int = 20,
+        offset: int = 0,
+    ) -> tuple[list[ResearchRun], int]:
+        queryset = ResearchRun._default_manager.all()
+        if status:
+            queryset = queryset.filter(status=status)
+        if query:
+            queryset = queryset.filter(question__icontains=query)
+        total = await queryset.acount()
+        items = [run async for run in queryset.order_by("-created_at")[offset : offset + limit]]
+        return items, total
+
+    async def get_chunks_by_ids(self, chunk_ids: list[str]) -> list[DocumentChunk]:
+        if not chunk_ids:
+            return []
+        return [
+            chunk
+            async for chunk in DocumentChunk._default_manager.filter(
+                pk__in=chunk_ids
+            ).select_related("document")
+        ]

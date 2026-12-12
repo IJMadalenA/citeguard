@@ -1,5 +1,7 @@
 """Request and response schemas for the documents API."""
 
+from datetime import date, datetime
+
 from ninja import Schema
 
 
@@ -21,3 +23,23 @@ class DocumentOut(Schema):
     version: str
     status: str
     category: str
+
+
+class ChunkOut(Schema):
+    chunk_id: str
+    chunk_index: int
+    section_path: str
+    content: str
+    char_count: int
+
+
+class DocumentVersionOut(DocumentOut):
+    effective_date: date | None
+    tags: list[str]
+    source_path: str
+    updated_at: datetime
+    chunk_count: int
+
+
+class DocumentDetailOut(DocumentVersionOut):
+    chunks: list[ChunkOut]

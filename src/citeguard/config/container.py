@@ -91,6 +91,10 @@ class Container:
 
     async def orchestrator(self) -> ResearchOrchestrator:
         if self._orchestrator is None:
+            max_tokens = self._settings.max_tokens_per_run
+            if self._settings.llm_provider == "fake":
+                # Fake tokens are synthetic; the demo should not hit a fake budget ceiling.
+                max_tokens = max(max_tokens, 1_000_000)
             self._orchestrator = ResearchOrchestrator(
                 self.llm,
                 self.embeddings,
@@ -100,7 +104,7 @@ class Container:
                 OrchestratorSettings(
                     max_concurrency=self._settings.max_concurrency,
                     max_cost_usd=self._settings.max_cost_usd,
-                    max_tokens_per_run=self._settings.max_tokens_per_run,
+                    max_tokens_per_run=max_tokens,
                 ),
             )
         return self._orchestrator
