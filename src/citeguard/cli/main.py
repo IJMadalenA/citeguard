@@ -12,6 +12,7 @@ import typer
 from citeguard.config.container import Container
 from citeguard.config.env import Settings
 from citeguard.core.contracts import ResearchStatus, SubQuery
+from citeguard.evals.runner import EvalReport, run_dataset
 from citeguard.features.ingestion.models import DocumentChunk
 
 app = typer.Typer(help="Motor de investigación documental con citas verificables.")
@@ -166,6 +167,39 @@ def eval_command(
     output_dir: Path = typer.Option(Path("evals/reports"), "--output-dir"),  # noqa: B008
     limit: int | None = typer.Option(None, "--limit"),
 ) -> None:
-    """Run the evaluation benchmark (runner arrives in Phase 5)."""
-    typer.echo("eval runner not implemented yet", err=True)
-    raise typer.Exit(1)
+    """Run the evaluation benchmark and write JSON/Markdown reports."""
+    try:
+        report = asyncio.run(
+            run_dataset(
+                dataset,
+                output_dir=output_dir,
+                provider=provider or "fake",
+                limit=limit,
+            )
+        )
+    except typer.Exit:
+        raise
+    except Exception as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(1) from None
+    _print_eval_report(report)
+    if not report.passed:
+        raise typer.Exit(1)
+
+
+def _print_eval_report(report: EvalReport) -> None:
+    metrics = report.metrics
+    typer.echo(
+        f"cases={report.case_count} passed={report.passed} "
+        f"recall_at_6={metrics['recall_at_6']:.3f} mrr={metrics['mrr']:.3f} "
+        f"citation_integrity={metrics['citation_integrity']:.3f} "
+        f"abstention={metrics['abstention_accuracy']:.3f} "
+        f"voting_rejection={metrics['voting_rejection_rate']:.3f}"
+    )
+    typer.echo(
+        f"latency_ms p50={metrics['p50_latency_ms']:.1f} p95={metrics['p95_latency_ms']:.1f} "
+        f"rounds={metrics['mean_rounds']:.2f} tokens={metrics['mean_tokens']:.2f} "
+        f"cost_usd={metrics['mean_cost_usd']:.4f}"
+    )
+    typer.echo(f"report_json={report.json_path}")
+    typer.echo(f"report_md={report.markdown_path}")
