@@ -10,10 +10,7 @@ __pycache__/
 htmlcov/
 evals/reports/
 .codegraph/
-.projectmem/events.jsonl
-.projectmem/watch.pid
-.projectmem/watch.log
-.projectmem/structure.json
+.projectmem/
 *.pem
 *.key
 secrets/
