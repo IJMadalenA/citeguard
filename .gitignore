@@ -17,3 +17,9 @@ evals/reports/
 *.pem
 *.key
 secrets/
+dashboard/node_modules/
+dashboard/.next/
+dashboard/out/
+dashboard/.env.local
+dashboard/next-env.d.ts
+dashboard/*.tsbuildinfo

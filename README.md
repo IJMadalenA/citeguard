@@ -15,6 +15,8 @@ Fases 0-5 completas:
   síntesis y verificación.
 - **Fase 4:** API HTTP y CLI operativas.
 - **Fase 5:** dataset de 20 casos, runner de evaluación y reportes JSON/Markdown.
+- **Dashboard:** consola Next.js en `dashboard/` con overview, investigación en vivo,
+  detalle de auditoría, corpus y benchmark.
 
 La arquitectura y las decisiones están documentadas en `docs/01-spec.md`,
 `docs/02-architecture.md`, `docs/03-implementation-plan.md` y `docs/adr/`.
@@ -59,6 +61,36 @@ Comprueba que las migraciones están al día:
 ```bash
 uv run python manage.py migrate --check
 ```
+
+## Dashboard
+
+`dashboard/` contiene la consola de portafolio: Next.js 16 + Tailwind 4 +
+Recharts. El BFF mantiene la API key en servidor; el navegador nunca la recibe.
+No hay login: es una demo pública con datos sintéticos y rate limit por IP.
+
+```bash
+# API en 8001 para no chocar con el puerto por defecto de Django
+uv run uvicorn citeguard.config.asgi:application --port 8001
+
+# Datos demo: 18 docs + 20 investigaciones
+uv run python manage.py seed_demo --reset --limit 20
+
+cd dashboard
+cp .env.example .env.local
+npm install
+npm run dev
+```
+
+Abre `http://localhost:3000`. Rutas: `/` overview, `/research` historial,
+`/research/new` investigación en vivo, `/research/[id]` auditoría, `/documents`
+corpus, `/evals` benchmark y `/system` salud/configuración.
+
+Variables del dashboard:
+
+| Variable | Descripción |
+| --- | --- |
+| `CITEGUARD_API_URL` | URL interna de Django (default `http://127.0.0.1:8001`) |
+| `CITEGUARD_API_KEY` | API key usada solo por el BFF |
 
 ## API
 
